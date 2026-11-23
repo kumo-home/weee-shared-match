@@ -27,4 +27,4 @@
 
 `extension/forum.js` 读取论坛当前页面；`extension/weee.js` 读取购物车并展示候选；`extension/lib/core.js` 负责规范化与匹配；`extension/lib/db.js` 是本地存储适配层；`extension/background.js` 处理请求。将来增加云端共享时，可保留解析和页面交互层，另建服务器与同步适配层，并单独设计用户同意、去重、失效反馈及权限边界。
 
-运行 `npm test` 测试核心解析和匹配逻辑。测试不需要网络或安装依赖。
+运行 `yarn test` 测试核心解析和匹配逻辑。测试不需要网络或安装依赖。
