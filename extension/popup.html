@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weee 本地跟买匹配</title>
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <header><h1>Weee 本地跟买匹配</h1><p>论坛链接只保存在这台浏览器中</p></header>
+  <main>
+    <p id="status" role="status">读取中…</p>
+    <section>
+      <h2>导入链接</h2>
+      <p>打开 <a href="https://www.uscardforum.com/t/topic/382456/3916" target="_blank" rel="noopener">美卡论坛 Weee 跟买贴</a>，再点下方按钮。论坛按滚动加载帖子；滚动后可再次导入。</p>
+      <button id="import-forum" type="button">导入当前论坛页已加载的帖子</button>
+      <p id="import-result" class="muted"></p>
+    </section>
+    <section>
+      <h2>匹配购物车</h2>
+      <button id="read-cart" type="button">读取当前 Weee 购物车并匹配</button>
+      <p class="muted">如果页面结构暂时无法识别，可逐行输入完整商品名：</p>
+      <textarea id="manual-products" rows="4" placeholder="一行一个商品名"></textarea>
+      <button id="match-manual" type="button">匹配输入的商品</button>
+      <p id="match-note" class="muted"></p>
+      <div id="matches"></div>
+    </section>
+    <footer><a href="options.html" target="_blank">本地数据与设置</a></footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
+

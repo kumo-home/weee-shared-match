@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>本地数据与设置</title><link rel="stylesheet" href="ui.css"></head>
+<body><header><h1>Weee 本地跟买匹配 · 设置</h1><p>所有导入数据保存在当前 Chrome 用户配置的扩展 IndexedDB 中</p></header>
+<main class="option-main">
+  <section><h2>匹配范围</h2><div class="row"><label for="max-age">只匹配最近</label><input id="max-age" type="number" min="1" max="30" value="7"><span>天发布的链接</span><button id="save-age">保存</button></div><p>发布日期只是筛选条件，不能保证链接仍然有效。</p></section>
+  <section><h2>本地数据</h2><p id="stats" role="status">读取中…</p><div class="row"><button id="export">导出 JSON 备份</button><label class="secondary" for="import-file">导入 JSON 备份</label><input id="import-file" type="file" accept=".json,application/json"><button id="clear" class="danger">清空本地数据</button></div><p id="message" class="muted"></p><ul id="records" class="records"></ul></section>
+  <section><h2>隐私边界</h2><p>扩展不会上传购物车、论坛帖子或链接到项目仓库或云服务。论坛导入只读取你当前打开并已加载的帖子，记录分享链接、预览商品名、发布日期和原帖地址；不保存发帖用户名、订单、地址或价格。导出的 JSON 由你自行保管。</p></section>
+</main><script src="options.js"></script></body></html>
+

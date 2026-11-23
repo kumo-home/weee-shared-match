@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Weee 本地跟买匹配",
+  "version": "0.1.0",
+  "description": "从美卡论坛跟买贴导入分享链接，在本机匹配 Weee 购物车。",
+  "action": { "default_title": "Weee 本地跟买匹配", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "permissions": ["storage", "activeTab"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.uscardforum.com/t/topic/382456*"],
+      "js": ["lib/core.js", "forum.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.weee.com/*", "https://www.sayweee.com/*"],
+      "js": ["lib/core.js", "weee.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
+
