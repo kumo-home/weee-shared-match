@@ -1,0 +1,143 @@
+.weee-local-match-offers {
+  align-self: flex-start;
+  box-sizing: border-box;
+  max-width: min(100%, 620px);
+  margin: 5px 0;
+  padding: 7px 10px;
+  border: 1px solid #b7d8c4;
+  border-radius: 8px;
+  background: #f1f8f3;
+  color: #174b34;
+  font: 12px/1.45 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+.weee-local-match-offers strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12px;
+}
+
+.weee-local-match-offers__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 9px;
+  margin-top: 2px;
+}
+
+.weee-local-match-offers a {
+  color: #136445;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.weee-local-match-offers__row span,
+.weee-local-match-offers__source,
+.weee-local-match-offers small {
+  color: #52685a;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.weee-local-match-offers small {
+  display: block;
+  margin-top: 4px;
+}
+
+.weee-local-match-offers__more summary {
+  margin-top: 3px;
+  color: #136445;
+  cursor: pointer;
+}
+
+.weee-local-match-card {
+  position: relative;
+}
+
+.weee-local-match-tile {
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.weee-local-match-tile__trigger {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #c5d8cb;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 5px #0002;
+  color: #176445;
+  cursor: pointer;
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.weee-local-match-tile__trigger svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.weee-local-match-tile__trigger:hover,
+.weee-local-match-tile__trigger:focus-visible {
+  border-color: #7caa8b;
+  background: #eef7f0;
+}
+
+.weee-local-match-tile__trigger:focus-visible {
+  outline: 2px solid #176445;
+  outline-offset: 2px;
+}
+
+.weee-local-match-tile--compact {
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+.weee-local-match-tile--compact .weee-local-match-tile__trigger {
+  top: 7px;
+  right: 7px;
+  bottom: auto;
+  left: auto;
+  width: 26px;
+  height: 26px;
+}
+
+.weee-local-match-tooltip {
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 16px);
+  max-height: min(50vh, 380px);
+  overflow: auto;
+  border: 1px solid #bad8c6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 28px #0003;
+}
+
+.weee-local-match-tooltip .weee-local-match-offers {
+  max-width: none;
+  margin: 0;
+  border: 0;
+  background: #fff;
+  padding: 11px 13px;
+}

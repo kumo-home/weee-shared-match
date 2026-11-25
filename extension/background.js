@@ -11,7 +11,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         if (!Array.isArray(message.names) || message.names.length > 100) throw new Error("Too many products");
         const { maxAgeDays = 7 } = await chrome.storage.local.get("maxAgeDays");
         const matches = WeeeCore.matchBundles(await WeeeDB.list(), message.names, maxAgeDays);
-        return { matches: matches.slice(0, 20), totalMatches: matches.length };
+        return { matches, totalMatches: matches.length };
       }
       case "LIST": return { bundles: await WeeeDB.list() };
       case "STATUS": await WeeeDB.setStatus(message.id, message.status); return {};

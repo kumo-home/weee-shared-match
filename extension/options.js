@@ -20,6 +20,16 @@ async function refresh() {
     link.rel = "noopener noreferrer";
     link.textContent = bundle.id;
     item.append(link, document.createTextNode(` · ${bundle.productNames.length} 件商品 · ${bundle.status} · ${bundle.postedAt ? new Date(bundle.postedAt).toLocaleDateString() : "日期未知"}`));
+    const toggle = document.createElement("button");
+    toggle.className = "secondary";
+    toggle.textContent = bundle.status === "unverified" ? "标记失效" : "恢复待验证";
+    toggle.addEventListener("click", async () => {
+      try {
+        await send({ type: "STATUS", id: bundle.id, status: bundle.status === "unverified" ? "expired" : "unverified" });
+        await refresh();
+      } catch (error) { $("message").textContent = error.message; }
+    });
+    item.append(toggle);
     list.append(item);
   }
 }
