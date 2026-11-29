@@ -1,10 +1,13 @@
 <!doctype html>
 <html lang="zh-CN">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>本地数据与设置</title><link rel="stylesheet" href="ui.css"></head>
-<body><header><h1>Weee 本地跟买匹配 · 设置</h1><p>所有导入数据保存在当前 Chrome 用户配置的扩展 IndexedDB 中</p></header>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Weee 跟买匹配 · 设置</title><link rel="stylesheet" href="ui.css"></head>
+<body><header><h1>Weee 跟买匹配 · 设置</h1><p>共享目录自动同步，商品匹配留在当前浏览器</p></header>
 <main class="option-main">
-  <section><h2>匹配范围</h2><div class="row"><label for="max-age">只匹配最近</label><input id="max-age" type="number" min="1" max="30" value="7"><span>天发布的链接</span><button id="save-age">保存</button></div><p>发布日期只是筛选条件，不能保证链接仍然有效。</p></section>
-  <section><h2>本地数据</h2><p id="stats" role="status">读取中…</p><div class="row"><button id="export">导出 JSON 备份</button><label class="secondary" for="import-file">导入 JSON 备份</label><input id="import-file" type="file" accept=".json,application/json"><button id="clear" class="danger">清空本地数据</button></div><p id="message" class="muted"></p><ul id="records" class="records"></ul></section>
-  <section><h2>隐私边界</h2><p>扩展不会上传购物车、论坛帖子或链接到项目仓库或云服务。论坛导入只读取你当前打开并已加载的帖子，记录分享链接、预览商品名、发布日期和原帖地址；不保存发帖用户名、订单、地址或价格。导出的 JSON 由你自行保管。</p></section>
+  <section><h2>共享目录</h2><p>当前服务：<code id="public-api"></code>。扩展会定期下载公开链接，在本机匹配商品；服务端也会定时导入美卡论坛的公开跟买贴。</p><button id="sync-public" type="button">立即同步</button><p id="public-status" class="muted" role="status"></p></section>
+  <section><h2>隐私</h2><p>购物车和私人论坛导入记录不会上传。在 Weee 分享页点击一键分享后，该次跟买链接和所选商品名会公开到共享目录。手动填写入口会显示确认表单。</p></section>
+  <details class="advanced"><summary>进阶设置 · 本地备用数据</summary>
+    <section><h2>匹配范围</h2><div class="row"><label for="max-age">只匹配最近</label><input id="max-age" type="number" min="1" max="30" value="7"><span>天发布的链接</span><button id="save-age">保存</button></div><p>公开目录另有最多 48 小时的有效期。发布日期不能保证折扣有效。</p></section>
+    <section><h2>私人导入记录</h2><p id="stats" role="status">读取中…</p><div class="row"><button id="export">导出 JSON 备份</button><input id="import-file" type="file" accept=".json,application/json" aria-label="导入 JSON 备份"><button id="clear" class="danger">清空私人记录</button></div><p id="message" class="muted"></p><ul id="records" class="records"></ul></section>
+  </details>
 </main><script src="options.js"></script></body></html>
 

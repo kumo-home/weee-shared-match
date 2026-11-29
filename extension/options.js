@@ -46,7 +46,7 @@ $("export").addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `weee-local-match-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `weee-shared-match-${new Date().toISOString().slice(0, 10)}.json`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 });
@@ -69,13 +69,27 @@ $("import-file").addEventListener("change", async event => {
 });
 
 $("clear").addEventListener("click", async () => {
-  if (!confirm("确定清空当前浏览器中的全部跟买链接吗？此操作不能撤销。")) return;
-  try { await send({ type: "CLEAR" }); await refresh(); $("message").textContent = "本地数据已清空。"; }
+  if (!confirm("确定清空本机私人导入记录吗？此操作不能撤销。")) return;
+  try { await send({ type: "CLEAR" }); await refresh(); $("message").textContent = "私人导入记录已清空。"; }
   catch (error) { $("message").textContent = error.message; }
+});
+
+async function refreshPublic() {
+  const status = await send({ type: "PUBLIC_STATUS" });
+  $("public-api").textContent = status.publicApiOrigin;
+  $("public-status").textContent = `已保存 ${status.publicCount} 条公开链接；${status.publicLastSyncAt ? "上次同步 " + new Date(status.publicLastSyncAt).toLocaleString() : "尚未同步"}。`;
+}
+
+$("sync-public").addEventListener("click", async () => {
+  try {
+    const result = await send({ type: "SYNC_PUBLIC" });
+    $("public-status").textContent = `同步完成：${result.count} 条公开链接。`;
+  } catch (error) { $("public-status").textContent = error.message; }
 });
 
 (async () => {
   const { maxAgeDays = 7 } = await chrome.storage.local.get("maxAgeDays");
   $("max-age").value = maxAgeDays;
   await refresh();
+  await refreshPublic();
 })().catch(error => { $("stats").textContent = error.message; });

@@ -10,4 +10,16 @@ data/
 *.csv
 *.log
 exports/
+backups/
+private/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+*.key
+server/wrangler.toml
+server/.wrangler/
 

@@ -19,7 +19,7 @@
       const name = cleanName(title?.textContent || card.querySelector('[data-role="product-name"]')?.getAttribute("title"));
       if (name) result.push({ card, name, kind: "tile" });
     }
-    if (/\/(?:[a-z]{2}\/)?product\/[^/]+\/\d+(?:\/|$)/i.test(pathname)) {
+    if (/\/(?:[a-z]{2,3}\/)?product\/[^/]+\/\d+(?:\/|$)/i.test(pathname)) {
       const card = document.querySelector('[data-testid="wid-pdp-right-column"]');
       const nameNode = card?.querySelector('[data-testid="wid-pdp-product-name"]');
       const name = cleanName(nameNode?.textContent);

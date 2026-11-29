@@ -1,0 +1,14 @@
+name = "weee-shared-match"
+main = "worker.mjs"
+compatibility_date = "2026-11-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "weee-shared-match"
+database_id = "00000000-0000-0000-0000-000000000000" # Replace before remote deployment.
+
+[vars]
+TURNSTILE_SITE_KEY = "REPLACE_WITH_YOUR_TURNSTILE_SITE_KEY"
+
+[triggers]
+crons = ["0 */6 * * *"] # UTC; the forum RSS feed contains only its newest posts.

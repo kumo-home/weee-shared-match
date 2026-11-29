@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Weee 本地跟买匹配",
-  "version": "0.3.0",
-  "description": "从美卡论坛跟买贴导入分享链接，在本机匹配 Weee 商品。",
-  "action": { "default_title": "Weee 本地跟买匹配", "default_popup": "popup.html" },
+  "name": "Weee 跟买匹配",
+  "version": "0.0.1",
+  "version_name": "第0版",
+  "description": "自动同步跟买链接，在 Weee 页面匹配商品，也可一键分享。",
+  "action": { "default_title": "Weee 跟买匹配", "default_popup": "popup.html" },
   "background": { "service_worker": "background.js" },
   "options_page": "options.html",
   "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://weee-shared-match.wolixinyi.workers.dev/*"],
   "content_scripts": [
     {
       "matches": ["https://www.uscardforum.com/t/topic/382456*"],
@@ -15,7 +17,7 @@
     },
     {
       "matches": ["https://www.weee.com/*", "https://www.sayweee.com/*"],
-      "js": ["lib/core.js", "lib/cart.js", "lib/catalog.js", "weee.js"],
+      "js": ["lib/config.js", "lib/core.js", "lib/cart.js", "lib/catalog.js", "weee.js", "order-share.js"],
       "css": ["weee.css"],
       "run_at": "document_idle"
     }

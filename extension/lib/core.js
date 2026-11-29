@@ -2,7 +2,7 @@
 (function (root) {
   "use strict";
 
-  const SHARE_PATH = /^\/(?:[a-z]{2}\/)?weeebates\/share\/grocery\/landing\/([a-z0-9]{8,64})\/?$/i;
+  const SHARE_PATH = /^\/(?:[a-z]{2,3}\/)?weeebates\/share\/grocery\/landing\/([a-z0-9]{8,64})\/?$/i;
   const FORUM_PATH = /^\/t\/topic\/382456(?:\/(\d+))?\/?$/;
 
   function parseShareUrl(value) {
@@ -23,13 +23,21 @@
       .replace(/\s+/g, " ").trim();
   }
 
+  function nameMatches(listedName, fullName) {
+    const listed = String(listedName || "").trim();
+    const truncated = /(?:\.{3}|…)\s*$/.test(listed);
+    const prefix = normalizeName(truncated ? listed.replace(/(?:\.{3}|…)\s*$/, "") : listed);
+    const full = normalizeName(fullName);
+    // Short prefixes often refer to several sizes or flavors of a product.
+    return Boolean(prefix && full && (truncated ? prefix.length >= 12 && full.startsWith(prefix) : prefix === full));
+  }
+
   function productNamesFromPreview(value) {
     if (typeof value !== "string") return [];
     const chunks = value.split(/[,，]/).map(x => x.trim()).filter(Boolean);
     const names = [];
     for (const chunk of chunks) {
-      if (/(?:\.{3}|…)$/.test(chunk)) continue; // The forum onebox cuts off the final product.
-      if (chunk.length < 2 || chunk.length > 180) continue;
+      if (chunk.length < 2 || chunk.length > 180 || normalizeName(chunk).length < 2) continue;
       if (!names.some(x => normalizeName(x) === normalizeName(chunk))) names.push(chunk);
     }
     return names.slice(0, 30);
@@ -66,13 +74,13 @@
     for (const bundle of bundles) {
       if (bundle.status === "expired" || bundle.status === "invalid") continue;
       if (!bundle.postedAt || now - bundle.postedAt > maxAgeDays * 86400000) continue;
-      const matched = bundle.productNames.filter(name => input.includes(normalizeName(name)));
+      const matched = bundle.productNames.filter(name => input.some(full => nameMatches(name, full)));
       if (matched.length) result.push({ ...bundle, matched });
     }
     return result.sort((a, b) => b.matched.length - a.matched.length || (b.postedAt || 0) - (a.postedAt || 0));
   }
 
-  root.WeeeCore = { parseShareUrl, normalizeName, productNamesFromPreview, parseForumPostUrl, normalizeEntry, matchBundles };
+  root.WeeeCore = { parseShareUrl, normalizeName, nameMatches, productNamesFromPreview, parseForumPostUrl, normalizeEntry, matchBundles };
   if (typeof module !== "undefined" && module.exports) module.exports = root.WeeeCore;
 })(typeof self !== "undefined" ? self : globalThis);
 

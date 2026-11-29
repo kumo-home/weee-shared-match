@@ -1,30 +1,59 @@
-# Weee 本地跟买匹配
+# Weee 跟买匹配
 
-本地 Chrome 扩展，从[美卡论坛 Weee 跟买贴](https://www.uscardforum.com/t/topic/382456)当前加载的帖子导入 Weeebates 分享链接，在 Weee 购物车和普通购物页面寻找对应商品的候选链接。它不需要云服务或账户。
+`weee-shared-match` 包含 Chrome 扩展和一个可自行部署的共享服务。服务端定时导入[美卡论坛 Weee 跟买贴](https://www.uscardforum.com/t/topic/382456)的公开分享链接；用户也可在 Weee 分享页一键发布自己的链接。扩展下载共享目录，在当前浏览器中匹配购物车和商品页，不上传购物车内容。
 
-## 安装与使用
+## 使用扩展
 
-1. Chrome 打开 `chrome://extensions`，开启「开发者模式」，点击「加载已解压的扩展程序」，选择本项目的 `extension/` 目录。
-2. 打开[Weee 跟买贴](https://www.uscardforum.com/t/topic/382456/3916)，点击扩展图标 →「导入当前论坛页已加载的帖子」。论坛按滚动加载帖子；滚动更多帖子后再次点击导入。重复链接会自动去重。
-3. 打开或刷新 Weee。购物车匹配商品的名称下方会显示候选分享链接；普通商品列表和详情页推荐卡片上的匹配商品会出现一个票券图标。悬浮或键盘聚焦图标可查看候选详情，点击则在新标签页打开首条候选分享页；商品详情页主商品名称附近也会显示完整候选信息。安装或重载扩展前已打开的网页需刷新一次。
-4. 在 Weee 分享页自行确认商品与折扣，再选择是否领取。失效链接可在设置页标记或恢复，状态只保存在这台浏览器中。
+1. 在 Chrome 的 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指向本项目的 `extension/` 目录。已打开的 Weee 页面需刷新一次。
+2. 扩展自动下载共享目录，有缓存时最多每 10 分钟同步一次；打开弹窗会检查更新，设置页可立即同步。购物车与商品详情页在匹配商品旁显示候选链接；商品卡片用单个票券图标显示提示，悬浮或键盘聚焦可查看详情。
+3. 在 Weee「我的订单」生成跟买链接后，可在分享详情页或分享菜单点击一键分享。链接和所选商品名会立即公开到共享目录。扩展弹窗也保留手动填写入口。
+4. 请在 Weee 页面确认实际商品、折扣与链接是否仍有效。商品名匹配只表示“疑似存在跟买优惠”。
 
-## 当前匹配规则
-
-- 论坛帖子中的 Weee 一盒预览通常只有前几件商品名，末尾截断的商品会被丢弃。只有完整商品名与购物车或普通商品页的商品名一致，才会显示匹配；不推测商品 ID，也不估计可省金额。
-- 默认只匹配最近 7 天发布的链接，可在设置中改为 1–30 天。发布日期不能证明链接有效。
-- 一个分享链接可覆盖多件商品；候选链接优先按当前页面覆盖件数，再按发布时间排序。
-- 仅导入当前浏览器中已加载的帖子。扩展不会后台抓取论坛、自动领取折扣或提交订单。
+弹窗的「进阶设置」中保留了私人论坛导入入口，可在[跟买贴](https://www.uscardforum.com/t/topic/382456)打开时导入当前已加载的帖子。它仅用于个人备用，与服务端定时导入分开。
 
 ## 数据和隐私
 
-- **源码仓库只含程序。** 导入数据存在 Chrome 当前用户配置中的扩展 IndexedDB；设置在 `chrome.storage.local`。它们不在项目目录，也不会被 `git add` 包含。
-- 只记录分享链接的规范化地址、原帖地址、发布日期、预览商品名和本地状态。去掉 URL 查询参数，不保存发帖用户名、购物车、订单号以外的订单信息、地址、价格或 Weee 登录凭据。分享链接路径本身可能包含订单关联标识，请把导出的备份视为私人数据。
-- 扩展没有远程 API、遥测或账号同步。只有用户点击论坛/Weee 链接或正常浏览网站时，浏览器会访问该网站。
-- 设置页可导出 JSON 备份、导入备份或清空本地数据。将备份放在仓库之外；`.gitignore` 也忽略常见数据文件、`data/` 和 `exports/`。
+- 源码仓库不保存购物车、浏览记录、论坛原帖、发帖人、登录凭据或私人导入记录。私人数据和可重新下载的公开缓存位于浏览器扩展 IndexedDB；设置位于 `chrome.storage.local`。设置页的 JSON 备份由用户自行保管。
+- 共享服务仅保存规范化 Weee 链接 ID、商品名、发布时间、到期时间与发布状态。原始 URL 查询参数不会保存。跟买链接 ID 本身可能关联订单，因此一键分享前请确认愿意公开。
+- 扩展内固定的服务地址位于 `extension/lib/config.js`；自行部署时同步修改 `extension/manifest.json` 的 `host_permissions`。D1 数据库 ID 与 Turnstile site key 属于公开配置，服务端 Secret 只应存于 Cloudflare。
+- `server/wrangler.toml`、`data/`、`exports/`、数据库文件与开发环境变量均被 Git 忽略。请勿把导出的备份放进源码目录。
 
-## 项目结构与后续扩展
+## 开发与部署
 
-`extension/forum.js` 读取论坛当前页面；`extension/lib/cart.js` 与 `extension/lib/catalog.js` 读取 Weee 购物车和普通商品页；`extension/weee.js` 展示候选，样式在 `extension/weee.css`；`extension/lib/core.js` 负责规范化与匹配；`extension/lib/db.js` 是本地存储适配层；`extension/background.js` 处理请求。将来增加云端共享时，可保留解析和页面交互层，另建服务器与同步适配层，并单独设计用户同意、去重、失效反馈及权限边界。
+使用 Yarn：`yarn install`、`yarn test`。扩展代码位于 `extension/`；`server/app.mjs` 定义版本化 API，`server/d1.mjs` 负责持久化，`server/forum-import.mjs` 解析论坛 RSS，`server/worker.mjs` 是 Cloudflare 入口。接口和数据边界见 [共享 API 说明](docs/shared-api.md)。保持 `/api/v1` 协议，可在将来更换 D1 或 Worker。
 
-运行 `yarn test` 测试核心解析和匹配逻辑。测试不需要网络或安装依赖。
+1. 复制 `server/wrangler.example.toml` 为被忽略的 `server/wrangler.toml`，填入自己的 D1 database ID 与公开的 Turnstile site key。
+2. 在 Cloudflare 为 Worker 设置 `TURNSTILE_SECRET` 和 `ADMIN_KEY` 两个 Secret。需要从其他服务批量导入时，另设独立的 `IMPORT_KEY`（见下文「批量导入」）。不要把密钥值放进扩展、配置文件或 Git。
+3. 本地运行 `yarn db:migrate:local` 和 `yarn worker:dev`。远端先运行 `yarn db:migrate:remote`，再运行 `yarn worker:deploy`。Wrangler 配置的 Cron 每 6 小时执行一次论坛导入与过期记录清理。
+
+论坛 RSS 只包含最近 25 条回复。首次运行只导入其中最近 48 小时内的链接；突发高流量或长时间停机可能造成漏读，Worker 会记录 `forum_import_feed_gap`。导入结果见 Worker 日志中的 `forum_import`。手动投稿页使用 Turnstile；扩展一键分享目前不要求人机验证或人工审核，适合小范围试用。
+
+## 批量导入
+
+公开 Worker 提供一个受密钥保护的批量导入接口，便于你用自己的脚本或另一个 Worker 补充共享目录。未设置 `IMPORT_KEY` 时接口返回 503。
+
+```http
+POST /api/v1/import
+Authorization: Bearer <IMPORT_KEY>
+Content-Type: application/json
+
+{
+  "shares": [
+    {
+      "url": "https://www.weee.com/zh/weeebates/share/grocery/landing/<ID>",
+      "productNames": ["青江菜 2 磅", "莲藕 1 磅"],
+      "postedAt": "2026-11-28T11:00:00Z",
+      "expiresAt": 1796124800000
+    }
+  ]
+}
+```
+
+- 每批 1–20 条；任意一条不合法则整批返回 400，不写入任何数据。
+- `url` 与 `productNames`（1–20 个，每个 2–180 字符）必填；URL 查询参数会被去掉。
+- `postedAt`（ISO 8601，可选）作为发布时间，须在过去 48 小时内；缺省为导入时刻。
+- `expiresAt`（毫秒时间戳，可选）只能缩短有效期；有效期最长为发布时间后 48 小时。
+- 返回 `{ created, duplicates, rejected, results: [{ id, state }] }`，重复的 Weee ID 不会重复写入。
+
+另一个同账号的 Worker 调用时，请用 [服务绑定](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) 指向 `weee-shared-match`，因为 workers.dev 上的 Worker 之间不能直接互相 fetch。
+

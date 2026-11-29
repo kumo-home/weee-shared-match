@@ -1,10 +1,9 @@
-/* Show local forum candidates beside cart items and on shopping pages. */
+/* Show local and community candidates beside cart items and on shopping pages. */
 (() => {
   "use strict";
-  const OFFER_ATTRIBUTE = "data-weee-local-match-offers";
-  const TILE_ATTRIBUTE = "data-weee-local-match-tile";
-  const TOOLTIP_ID = "weee-local-match-tooltip";
-  const LEGACY_PANEL_ID = "weee-local-match-panel";
+  const OFFER_ATTRIBUTE = "data-weee-shared-match-offers";
+  const TILE_ATTRIBUTE = "data-weee-shared-match-tile";
+  const TOOLTIP_ID = "weee-shared-match-tooltip";
   const INLINE_LIMIT = 2;
   let lastSignature = "";
   let cachedMatches = [];
@@ -26,16 +25,15 @@
   }
 
   function offersFor(matches, name) {
-    const key = WeeeCore.normalizeName(name);
     return matches.filter(bundle =>
       WeeeCore.parseShareUrl(bundle.url) &&
       Array.isArray(bundle.matched) &&
-      bundle.matched.some(matched => WeeeCore.normalizeName(matched) === key)
+      bundle.matched.some(matched => WeeeCore.nameMatches(matched, name))
     );
   }
 
   function candidateRow(bundle, index) {
-    const row = el("div", "", "weee-local-match-offers__row");
+    const row = el("div", "", "weee-shared-match-offers__row");
     const link = el("a", "打开候选链接 " + (index + 1));
     link.href = WeeeCore.parseShareUrl(bundle.url).url;
     link.target = "_blank";
@@ -47,7 +45,7 @@
     }
     const source = WeeeCore.parseForumPostUrl(bundle.sourcePost);
     if (source) {
-      const post = el("a", "论坛原帖", "weee-local-match-offers__source");
+      const post = el("a", "论坛原帖", "weee-shared-match-offers__source");
       post.href = source;
       post.target = "_blank";
       post.rel = "noopener noreferrer";
@@ -57,7 +55,7 @@
   }
 
   function offerBlock(bundles, managed = true) {
-    const block = el("div", "", "weee-local-match-offers");
+    const block = el("div", "", "weee-shared-match-offers");
     if (managed) {
       block.setAttribute(OFFER_ATTRIBUTE, "");
       block.dataset.signature = signatureOf(bundles);
@@ -65,12 +63,12 @@
     block.append(el("strong", "疑似跟买优惠 · " + bundles.length + " 条候选链接"));
     bundles.slice(0, INLINE_LIMIT).forEach((bundle, index) => block.append(candidateRow(bundle, index)));
     if (bundles.length > INLINE_LIMIT) {
-      const more = el("details", "", "weee-local-match-offers__more");
+      const more = el("details", "", "weee-shared-match-offers__more");
       more.append(el("summary", "展开其余 " + (bundles.length - INLINE_LIMIT) + " 条"));
       bundles.slice(INLINE_LIMIT).forEach((bundle, index) => more.append(candidateRow(bundle, index + INLINE_LIMIT)));
       block.append(more);
     }
-    block.append(el("small", "按商品名匹配；折扣与有效性请在 Weee 确认。"));
+    block.append(el("small", "商品名可能被截断；折扣与有效性请在 Weee 确认。"));
     return block;
   }
 
@@ -106,7 +104,7 @@
     if (activeTrigger === trigger && tooltip?.isConnected) { positionTooltip(); return; }
     activeTrigger?.setAttribute("aria-expanded", "false");
     tooltip?.remove();
-    tooltip = el("div", "", "weee-local-match-tooltip");
+    tooltip = el("div", "", "weee-shared-match-tooltip");
     tooltip.id = TOOLTIP_ID;
     tooltip.setAttribute("role", "dialog");
     tooltip.setAttribute("aria-label", "疑似跟买优惠详情");
@@ -122,10 +120,10 @@
   function tileOverlay(item, bundles) {
     const image = item.card.querySelector('[data-testid="wid-product-card-image"]');
     const compact = image && image.getBoundingClientRect().width < 110;
-    const overlay = el("div", "", "weee-local-match-tile" + (compact ? " weee-local-match-tile--compact" : ""));
+    const overlay = el("div", "", "weee-shared-match-tile" + (compact ? " weee-shared-match-tile--compact" : ""));
     overlay.setAttribute(TILE_ATTRIBUTE, "");
     overlay.dataset.signature = signatureOf(bundles);
-    const trigger = el("a", "", "weee-local-match-tile__trigger");
+    const trigger = el("a", "", "weee-shared-match-tile__trigger");
     trigger.href = WeeeCore.parseShareUrl(bundles[0].url).url;
     trigger.target = "_blank";
     trigger.rel = "noopener noreferrer";
@@ -173,14 +171,14 @@
     const existing = item.card.querySelector("[" + TILE_ATTRIBUTE + "]");
     if (!bundles.length) {
       existing?.remove();
-      item.card.classList.remove("weee-local-match-card");
+      item.card.classList.remove("weee-shared-match-card");
       return;
     }
-    item.card.classList.add("weee-local-match-card");
+    item.card.classList.add("weee-shared-match-card");
     const image = item.card.querySelector('[data-testid="wid-product-card-image"]');
     const compact = Boolean(image && image.getBoundingClientRect().width < 110);
     if (existing?.dataset.signature === signatureOf(bundles) &&
-        existing.classList.contains("weee-local-match-tile--compact") === compact) return;
+        existing.classList.contains("weee-shared-match-tile--compact") === compact) return;
     const overlay = tileOverlay(item, bundles);
     if (existing) existing.replaceWith(overlay);
     else item.card.append(overlay);
@@ -194,7 +192,6 @@
   }
 
   function render(items, matches) {
-    document.getElementById(LEGACY_PANEL_ID)?.remove();
     const cards = new Set(items.map(item => item.card));
     for (const existing of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "]")) {
       if (![...cards].some(card => card.contains(existing))) existing.remove();
@@ -247,7 +244,7 @@
       cachedMatches = matches;
     } catch (error) {
       if (version !== requestVersion) return;
-      console.warn("[Weee 本地跟买匹配] 匹配请求失败", error);
+      console.warn("[Weee 跟买匹配] 匹配请求失败", error);
       cachedMatches = [];
     }
     render(currentItems(), cachedMatches);
@@ -255,6 +252,7 @@
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "CAPTURE_CART") sendResponse(WeeeCart.capture(document, location.pathname));
+    if (message?.type === "PUBLIC_UPDATED") refresh(true);
   });
   new MutationObserver(() => {
     if (!timer) timer = setTimeout(() => {

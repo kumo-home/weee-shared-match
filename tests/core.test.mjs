@@ -11,10 +11,20 @@ test("normalizes a real Weeebates link and removes tracking parameters", () => {
   });
   assert.equal(core.parseShareUrl("https://evil.example/weeebates/share/grocery/landing/a1b2c3d4e5f60718293a4b5c6d7e8f90"), null);
   assert.equal(core.parseShareUrl("http://www.weee.com/zh/weeebates/share/grocery/landing/a1b2c3d4e5f60718293a4b5c6d7e8f90"), null);
+  assert.equal(core.parseShareUrl("https://www.weee.com/zht/weeebates/share/grocery/landing/a1b2c3d4e5f60718293a4b5c6d7e8f90")?.url,
+    "https://www.weee.com/zh/weeebates/share/grocery/landing/a1b2c3d4e5f60718293a4b5c6d7e8f90");
 });
 
-test("forum preview drops the truncated last item and deduplicates products", () => {
-  assert.deepEqual(core.productNamesFromPreview("青江菜 2 磅, 青葱 1 把, 青江菜 2 磅, 川知味 二荆条辣椒干 100 ..."), ["青江菜 2 磅", "青葱 1 把"]);
+test("forum preview retains the truncated last item and deduplicates products", () => {
+  assert.deepEqual(core.productNamesFromPreview("青江菜 2 磅, 青葱 1 把, 青江菜 2 磅, 川知味 二荆条辣椒干 100 ..."),
+    ["青江菜 2 磅", "青葱 1 把", "川知味 二荆条辣椒干 100 ..."]);
+  assert.deepEqual(core.productNamesFromPreview("青江菜 2 磅, ..."), ["青江菜 2 磅"]);
+});
+
+test("truncated names match only sufficiently specific product prefixes", () => {
+  assert.equal(core.nameMatches("川知味 二荆条辣椒干 100 ...", "川知味 二荆条辣椒干 100 克"), true);
+  assert.equal(core.nameMatches("川知味...", "川知味 二荆条辣椒干 100 克"), false);
+  assert.equal(core.nameMatches("川知味 二荆条辣椒干 100 ...", "川知味 二荆条辣椒干 200 克"), false);
 });
 
 test("only imports a share URL with the intended forum source", () => {

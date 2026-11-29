@@ -1,4 +1,4 @@
-.weee-local-match-offers {
+.weee-shared-match-offers {
   align-self: flex-start;
   box-sizing: border-box;
   max-width: min(100%, 620px);
@@ -11,13 +11,13 @@
   font: 12px/1.45 system-ui, -apple-system, "PingFang SC", sans-serif;
 }
 
-.weee-local-match-offers strong {
+.weee-shared-match-offers strong {
   display: block;
   margin-bottom: 3px;
   font-size: 12px;
 }
 
-.weee-local-match-offers__row {
+.weee-shared-match-offers__row {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -25,37 +25,37 @@
   margin-top: 2px;
 }
 
-.weee-local-match-offers a {
+.weee-shared-match-offers a {
   color: #136445;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.weee-local-match-offers__row span,
-.weee-local-match-offers__source,
-.weee-local-match-offers small {
+.weee-shared-match-offers__row span,
+.weee-shared-match-offers__source,
+.weee-shared-match-offers small {
   color: #52685a;
   font-size: 11px;
   font-weight: 400;
 }
 
-.weee-local-match-offers small {
+.weee-shared-match-offers small {
   display: block;
   margin-top: 4px;
 }
 
-.weee-local-match-offers__more summary {
+.weee-shared-match-offers__more summary {
   margin-top: 3px;
   color: #136445;
   cursor: pointer;
 }
 
-.weee-local-match-card {
+.weee-shared-match-card {
   position: relative;
 }
 
-.weee-local-match-tile {
+.weee-shared-match-tile {
   position: absolute;
   z-index: 5;
   top: 0;
@@ -65,7 +65,7 @@
   pointer-events: none;
 }
 
-.weee-local-match-tile__trigger {
+.weee-shared-match-tile__trigger {
   position: absolute;
   bottom: 8px;
   left: 8px;
@@ -85,7 +85,7 @@
   pointer-events: auto;
 }
 
-.weee-local-match-tile__trigger svg {
+.weee-shared-match-tile__trigger svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -95,23 +95,23 @@
   stroke-width: 1.8;
 }
 
-.weee-local-match-tile__trigger:hover,
-.weee-local-match-tile__trigger:focus-visible {
+.weee-shared-match-tile__trigger:hover,
+.weee-shared-match-tile__trigger:focus-visible {
   border-color: #7caa8b;
   background: #eef7f0;
 }
 
-.weee-local-match-tile__trigger:focus-visible {
+.weee-shared-match-tile__trigger:focus-visible {
   outline: 2px solid #176445;
   outline-offset: 2px;
 }
 
-.weee-local-match-tile--compact {
+.weee-shared-match-tile--compact {
   height: 100%;
   aspect-ratio: auto;
 }
 
-.weee-local-match-tile--compact .weee-local-match-tile__trigger {
+.weee-shared-match-tile--compact .weee-shared-match-tile__trigger {
   top: 7px;
   right: 7px;
   bottom: auto;
@@ -120,7 +120,7 @@
   height: 26px;
 }
 
-.weee-local-match-tooltip {
+.weee-shared-match-tooltip {
   position: fixed;
   z-index: 2147483647;
   box-sizing: border-box;
@@ -134,10 +134,94 @@
   box-shadow: 0 8px 28px #0003;
 }
 
-.weee-local-match-tooltip .weee-local-match-offers {
+.weee-shared-match-tooltip .weee-shared-match-offers {
   max-width: none;
   margin: 0;
   border: 0;
   background: #fff;
   padding: 11px 13px;
 }
+
+#shareBtn #weee-shared-match-share-button {
+  display: block;
+  width: min(350px, calc(100% - 32px));
+  min-height: 48px;
+  margin: 12px auto 8px;
+  padding: 10px 16px;
+  border: 1px solid #176445;
+  border-radius: 999px;
+  background: #176445;
+  box-shadow: 0 3px 12px #17644544;
+  color: #fff;
+  cursor: pointer;
+  font: 600 16px/1.4 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+#shareBtn #weee-shared-match-share-button:hover,
+#shareBtn #weee-shared-match-share-button:focus-visible {
+  background: #0f5237;
+  outline: 2px solid #9ed7b6;
+  outline-offset: 2px;
+}
+
+#weee-shared-match-share-method {
+  box-sizing: border-box;
+  flex: 0 0 88px;
+  width: 88px;
+  margin: -4px 10px -4px 0;
+  padding: 4px;
+  border: 1px solid #b7d8c4;
+  border-radius: 12px;
+  background: #edf8f0;
+  color: #176445;
+  cursor: pointer;
+  font: 600 11px/1.35 system-ui, -apple-system, "PingFang SC", sans-serif;
+  text-align: center;
+  white-space: normal;
+}
+
+#weee-shared-match-share-method .weee-shared-match-share-method__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 5px;
+  border-radius: 50%;
+  background: #176445;
+  color: #fff;
+  font-size: 28px;
+  line-height: 1;
+}
+
+#weee-shared-match-share-method:hover,
+#weee-shared-match-share-method:focus-visible {
+  background: #dff0e4;
+  outline: 2px solid #9ed7b6;
+  outline-offset: 2px;
+}
+
+#weee-shared-match-share-method:disabled,
+#shareBtn #weee-shared-match-share-button:disabled {
+  opacity: .72;
+  cursor: default;
+}
+
+#weee-shared-match-share-status {
+  position: fixed;
+  z-index: 2147483647;
+  top: 24px;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 11px 15px;
+  transform: translateX(-50%);
+  border-radius: 10px;
+  background: #176445;
+  box-shadow: 0 4px 18px #0003;
+  color: #fff;
+  font: 600 13px/1.5 system-ui, -apple-system, "PingFang SC", sans-serif;
+  text-align: center;
+}
+
+#weee-shared-match-share-status[data-kind="error"] { background: #9b3535; }
