@@ -12,6 +12,47 @@
   let tooltip;
   let activeTrigger;
   let hideTimer;
+  let matchedProductCount = 0;
+  let lastReportedCount = null;
+  let observer;
+  let stopped = false;
+
+  function isContextInvalidated(error) {
+    return /extension context invalidated/i.test(String(error));
+  }
+
+  function stop() {
+    if (stopped) return;
+    stopped = true;
+    requestVersion++;
+    clearTimeout(timer);
+    observer?.disconnect();
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+    document.removeEventListener("keydown", onKeyDown);
+    document.removeEventListener("click", onDocumentClick);
+    window.removeEventListener("scroll", positionTooltip, true);
+    window.removeEventListener("resize", positionTooltip);
+    hideTooltip();
+    for (const node of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "]")) node.remove();
+    for (const card of document.querySelectorAll(".weee-shared-match-card")) card.classList.remove("weee-shared-match-card");
+  }
+
+  function reportMatchCount(count) {
+    matchedProductCount = count;
+    if (stopped || lastReportedCount === count) return;
+    lastReportedCount = count;
+    try {
+      chrome.runtime.sendMessage({ type: "PAGE_MATCH_STATUS", count }).then(response => {
+        if (!response?.ok) lastReportedCount = null;
+      }).catch(error => {
+        if (isContextInvalidated(error)) stop();
+        else lastReportedCount = null;
+      });
+    } catch (error) {
+      if (isContextInvalidated(error)) stop();
+      else lastReportedCount = null;
+    }
+  }
 
   function el(tag, value, className) {
     const node = document.createElement(tag);
@@ -193,15 +234,18 @@
 
   function render(items, matches) {
     const cards = new Set(items.map(item => item.card));
+    const matchedProducts = new Set();
     for (const existing of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "]")) {
       if (![...cards].some(card => card.contains(existing))) existing.remove();
     }
     for (const item of items) {
       const bundles = offersFor(matches, item.name);
+      if (bundles.length) matchedProducts.add(WeeeCore.normalizeName(item.name));
       if (item.kind === "tile") renderTile(item, bundles);
       else renderInline(item, bundles);
     }
     if (activeTrigger && !document.contains(activeTrigger)) hideTooltip();
+    reportMatchCount(matchedProducts.size);
   }
 
   async function lookupMatches(names) {
@@ -224,6 +268,7 @@
   }
 
   async function refresh(force = false) {
+    if (stopped) return;
     const items = currentItems();
     const signature = location.pathname + "|" + items.map(item =>
       item.kind + ":" + WeeeCore.normalizeName(item.name)
@@ -240,37 +285,51 @@
     const version = ++requestVersion;
     try {
       const matches = await lookupMatches(items.map(item => item.name));
-      if (version !== requestVersion) return;
+      if (stopped || version !== requestVersion) return;
       cachedMatches = matches;
     } catch (error) {
-      if (version !== requestVersion) return;
+      if (stopped || version !== requestVersion) return;
+      if (isContextInvalidated(error)) { stop(); return; }
       console.warn("[Weee 跟买匹配] 匹配请求失败", error);
       cachedMatches = [];
     }
+    if (stopped) return;
     render(currentItems(), cachedMatches);
   }
 
-  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  function onExtensionMessage(message, _sender, sendResponse) {
+    if (stopped) return;
     if (message?.type === "CAPTURE_CART") sendResponse(WeeeCart.capture(document, location.pathname));
+    if (message?.type === "GET_PAGE_MATCH_STATUS") sendResponse({ count: matchedProductCount });
     if (message?.type === "PUBLIC_UPDATED") refresh(true);
-  });
-  new MutationObserver(() => {
-    if (!timer) timer = setTimeout(() => {
-      timer = null;
-      refresh();
-    }, 350);
-  }).observe(document.documentElement, { childList: true, subtree: true });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(true); });
-  document.addEventListener("keydown", event => {
+  }
+
+  function onVisibilityChange() { if (!document.hidden) refresh(true); }
+
+  function onKeyDown(event) {
     if (event.key === "Escape" && tooltip) {
       const trigger = activeTrigger;
       hideTooltip();
       trigger?.focus();
     }
-  });
-  document.addEventListener("click", event => {
+  }
+
+  function onDocumentClick(event) {
     if (tooltip && !tooltip.contains(event.target) && !activeTrigger?.parentElement?.contains(event.target)) hideTooltip();
+  }
+
+  chrome.runtime.onMessage.addListener(onExtensionMessage);
+  observer = new MutationObserver(() => {
+    if (stopped) return;
+    if (!timer) timer = setTimeout(() => {
+      timer = null;
+      refresh();
+    }, 350);
   });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  document.addEventListener("keydown", onKeyDown);
+  document.addEventListener("click", onDocumentClick);
   window.addEventListener("scroll", positionTooltip, true);
   window.addEventListener("resize", positionTooltip);
   refresh();

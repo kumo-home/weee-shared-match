@@ -7,20 +7,21 @@
   <link rel="stylesheet" href="ui.css">
 </head>
 <body class="popup">
-  <header><h1>Weee 跟买匹配</h1><p>自动同步社区跟买链接</p></header>
-  <main>
-    <p id="status" role="status">读取中…</p>
-    <section><h2>分享链接</h2><button id="share-link" type="button">手动填写跟买链接</button><p>在 Weee 生成跟买链接后，可直接使用分享页的一键分享入口。</p></section>
-    <section>
-      <h2>查看商品提示</h2>
-      <p>打开或刷新 Weee。购物车与商品详情页会直接显示候选链接；商品卡片上的票券图标可悬浮查看候选，点击打开首条分享页。请在 Weee 确认实际折扣。</p>
+  <header class="popup-header"><h1>Weee 跟买匹配</h1><p>自动发现跟买优惠线索</p></header>
+  <main class="popup-main">
+    <section class="page-summary" aria-labelledby="page-heading">
+      <p class="eyebrow" id="page-heading">当前页面</p>
+      <div class="page-count-row" aria-live="polite"><strong id="page-count">—</strong><span id="page-count-label">正在检查匹配</span></div>
+      <p id="page-hint" class="muted">仅统计当前已加载的商品</p>
     </section>
+    <p id="status" class="catalog-status" role="status">正在读取共享目录…</p>
+    <div class="popup-actions"><button id="share-link" type="button">手动分享链接</button><a href="options.html" target="_blank">设置</a></div>
+    <p class="verification-note">候选链接与实际折扣请在 Weee 确认。</p>
     <details class="advanced"><summary>进阶设置 · 手动导入论坛帖子</summary>
-      <p>共享服务会定时导入<a href="https://www.uscardforum.com/t/topic/382456" target="_blank" rel="noopener noreferrer">美卡论坛跟买贴</a>。若需要私人备用链接，请在论坛页打开扩展，展开这里，导入当前已加载的帖子。手动导入只保存在本机。</p>
+      <p>共享服务会自动导入<a href="https://www.uscardforum.com/t/topic/382456" target="_blank" rel="noopener noreferrer">论坛跟买贴</a>。如需本地备用，可在论坛页导入已加载的帖子。</p>
       <button id="import-forum" type="button">导入当前论坛页</button>
       <p id="import-result" class="muted" role="status"></p>
     </details>
-    <footer><a href="options.html" target="_blank">共享与本地数据设置</a></footer>
   </main>
   <script src="popup.js"></script>
 </body>

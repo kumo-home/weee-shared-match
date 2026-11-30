@@ -2,9 +2,23 @@
   "manifest_version": 3,
   "name": "Weee 跟买匹配",
   "version": "0.0.1",
-  "version_name": "第0版",
   "description": "自动同步跟买链接，在 Weee 页面匹配商品，也可一键分享。",
-  "action": { "default_title": "Weee 跟买匹配", "default_popup": "popup.html" },
+  "icons": {
+    "16": "icons/active-16.png",
+    "32": "icons/active-32.png",
+    "48": "icons/active-48.png",
+    "128": "icons/active-128.png"
+  },
+  "action": {
+    "default_title": "Weee 跟买匹配 · 打开 Weee 后激活",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/inactive-16.png",
+      "32": "icons/inactive-32.png",
+      "48": "icons/inactive-48.png",
+      "128": "icons/inactive-128.png"
+    }
+  },
   "background": { "service_worker": "background.js" },
   "options_page": "options.html",
   "permissions": ["storage", "activeTab"],

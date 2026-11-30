@@ -19,8 +19,11 @@
       const name = cleanName(title?.textContent || card.querySelector('[data-role="product-name"]')?.getAttribute("title"));
       if (name) result.push({ card, name, kind: "tile" });
     }
-    if (/\/(?:[a-z]{2,3}\/)?product\/[^/]+\/\d+(?:\/|$)/i.test(pathname)) {
-      const card = document.querySelector('[data-testid="wid-pdp-right-column"]');
+    const dialog = document.querySelector('[data-testid="wid-pdp-dialog-content"][aria-modal="true"]');
+    const dialogCard = dialog?.querySelector('[data-testid="wid-pdp-dialog-right-column"]');
+    const isProductPath = /\/(?:[a-z]{2,3}\/)?product\/[^/]+\/\d+(?:\/|$)/i.test(pathname);
+    if (dialogCard || isProductPath) {
+      const card = dialogCard || document.querySelector('[data-testid="wid-pdp-right-column"]');
       const nameNode = card?.querySelector('[data-testid="wid-pdp-product-name"]');
       const name = cleanName(nameNode?.textContent);
       if (card && name) result.push({ card, name, nameNode, kind: "detail" });

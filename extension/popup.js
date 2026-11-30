@@ -6,15 +6,33 @@ const send = async message => {
   return response;
 };
 
+async function showPageMatches() {
+  let tab;
+  try {
+    [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) throw new Error("no active tab");
+    const result = await chrome.tabs.sendMessage(tab.id, { type: "GET_PAGE_MATCH_STATUS" });
+    if (!Number.isSafeInteger(result?.count) || result.count < 0) throw new Error("invalid page status");
+    $("page-count").textContent = String(result.count);
+    $("page-count-label").textContent = "件商品疑似有跟买优惠";
+    $("page-hint").textContent = result.count ? "候选链接已标在页面商品旁" : "当前页暂无疑似匹配商品";
+  } catch {
+    const weeeTab = /^https:\/\/www\.(?:weee|sayweee)\.com\//.test(tab?.url || "");
+    $("page-count").textContent = "—";
+    $("page-count-label").textContent = weeeTab ? "等待页面启用" : "打开 Weee 页面查看";
+    $("page-hint").textContent = weeeTab ? "刷新当前 Weee 页面后再查看" : "只在 Weee 购物页面统计匹配";
+  }
+}
+
 async function init() {
   const [shared, local] = await Promise.all([send({ type: "PUBLIC_STATUS" }), send({ type: "LIST" })]);
   $("share-link").onclick = () => chrome.tabs.create({ url: shared.publicApiOrigin + "/share" });
-  $("status").textContent = `正在同步共享目录…本机缓存 ${shared.publicCount} 条链接。`;
+  $("status").textContent = `共享目录 ${shared.publicCount} 条 · 本地备用 ${local.bundles.length} 条 · 同步中…`;
   try {
     const result = await send({ type: "SYNC_PUBLIC", force: shared.publicCount === 0 });
-    $("status").textContent = `共享目录已有 ${result.count} 条链接；本机备用 ${local.bundles.length} 条。`;
+    $("status").textContent = `共享目录 ${result.count} 条 · 本地备用 ${local.bundles.length} 条`;
   } catch (error) {
-    $("status").textContent = `共享目录同步失败：${error.message}。本机缓存 ${shared.publicCount} 条链接。`;
+    $("status").textContent = `同步失败：${error.message} · 本机缓存 ${shared.publicCount} 条`;
   }
 }
 
@@ -32,4 +50,5 @@ $("import-forum").addEventListener("click", async () => {
   }
 });
 
+showPageMatches();
 init().catch(error => { $("status").textContent = error.message; });

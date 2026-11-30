@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Weee 跟买匹配">
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="#8c9692"/>
+  <path d="M8 12 15 5.5H26.5V16L19 23.5H15L8 16Z" fill="#fff"/>
+  <circle cx="21.5" cy="10.5" r="2" fill="#e4e9e6"/>
+</svg>

@@ -26,7 +26,9 @@ test("reads shopping tiles and the main product from a Weee detail page", () => 
       assert.match(selector, /data-cms-product-card/);
       return [featured, related, compactRelated];
     },
-    querySelector: () => detail
+    querySelector(selector) {
+      return selector === '[data-testid="wid-pdp-right-column"]' ? detail : null;
+    }
   };
   const items = catalog.items(document, "/zh/product/Shanghai-Bok-Choy/94800");
   assert.deepEqual(items.map(item => [item.kind, item.name]), [
@@ -42,6 +44,30 @@ test("reads shopping tiles and the main product from a Weee detail page", () => 
     postedAt: now, productNames: ["青江菜 2 磅"], status: "unverified"
   };
   assert.equal(core.matchBundles([candidate], items.map(item => item.name), 7, now).length, 1);
+});
+
+test("reads the visible product detail dialog opened from a shopping page", () => {
+  const nameNode = { textContent: "火锅猪肩肉片 冷冻 1 磅" };
+  const card = {
+    querySelector(selector) {
+      return selector === '[data-testid="wid-pdp-product-name"]' ? nameNode : null;
+    }
+  };
+  const dialog = {
+    querySelector(selector) {
+      return selector === '[data-testid="wid-pdp-dialog-right-column"]' ? card : null;
+    }
+  };
+  const document = {
+    querySelectorAll: () => [],
+    querySelector(selector) {
+      return selector === '[data-testid="wid-pdp-dialog-content"][aria-modal="true"]' ? dialog : null;
+    }
+  };
+
+  assert.deepEqual(catalog.items(document, "/zh/cms/page/activity/sale-Crazy8"), [
+    { card, name: "火锅猪肩肉片 冷冻 1 磅", nameNode, kind: "detail" }
+  ]);
 });
 
 test("does not scan recommendations on cart and claim pages", () => {

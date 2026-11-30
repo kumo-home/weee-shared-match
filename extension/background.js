@@ -3,8 +3,44 @@ importScripts("lib/config.js", "lib/core.js", "lib/db.js");
 const SYNC_INTERVAL = 10 * 60 * 1000;
 const EMPTY_SYNC_INTERVAL = 60 * 1000;
 const PUBLIC_API_ORIGIN = WeeeConfig.PUBLIC_API_ORIGIN;
+const ACTIVE_ICONS = { 16: "icons/active-16.png", 32: "icons/active-32.png", 48: "icons/active-48.png", 128: "icons/active-128.png" };
+const INACTIVE_ICONS = { 16: "icons/inactive-16.png", 32: "icons/inactive-32.png", 48: "icons/inactive-48.png", 128: "icons/inactive-128.png" };
+const actionUpdates = new Map();
 let publicSync;
 let sourceMigration;
+
+function isWeeePage(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && ["www.weee.com", "www.sayweee.com"].includes(url.hostname);
+  } catch { return false; }
+}
+
+async function applyAction(tabId, count) {
+  const active = Number.isSafeInteger(count) && count >= 0;
+  await Promise.all([
+    chrome.action.setIcon({ tabId, path: active ? ACTIVE_ICONS : INACTIVE_ICONS }),
+    chrome.action.setBadgeText({ tabId, text: active && count > 0 ? count > 20 ? "20+" : String(count) : "" }),
+    chrome.action.setBadgeBackgroundColor({ tabId, color: "#001BA5" }),
+    chrome.action.setTitle({ tabId, title: active
+      ? `Weee 跟买匹配 · 当前页 ${count} 件商品疑似有候选链接`
+      : "Weee 跟买匹配 · 打开 Weee 后激活" })
+  ]);
+}
+
+function updateAction(tabId, count) {
+  const pending = (actionUpdates.get(tabId) || Promise.resolve()).catch(() => {})
+    .then(() => applyAction(tabId, count));
+  actionUpdates.set(tabId, pending);
+  pending.finally(() => {
+    if (actionUpdates.get(tabId) === pending) actionUpdates.delete(tabId);
+  }).catch(() => {});
+  return pending;
+}
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  if (changeInfo.status === "loading" || changeInfo.url) updateAction(tabId, null).catch(() => {});
+});
 
 async function ensurePublicSource() {
   if (sourceMigration) return sourceMigration;
@@ -136,6 +172,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         syncPublic().catch(error => console.warn("共享目录同步失败", error));
         const matches = await matchSources(message.names, maxAgeDays);
         return { matches, totalMatches: matches.length };
+      }
+      case "PAGE_MATCH_STATUS": {
+        if (!sender.tab?.id || !isWeeePage(sender.url) || !Number.isSafeInteger(message.count) || message.count < 0) {
+          throw new Error("Invalid page match status");
+        }
+        await updateAction(sender.tab.id, message.count);
+        return {};
       }
       case "LIST": return { bundles: await WeeeDB.list() };
       case "PUBLIC_STATUS": {
