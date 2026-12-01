@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Weee 跟买匹配",
+    "description": "扩展名称，显示在 Chrome 和 Chrome Web Store 中。"
+  },
+  "extDescription": {
+    "message": "非官方工具：同步社区跟买链接，在 Weee 页面提示疑似可跟买的商品，并在结算时比较已领的跟买券。",
+    "description": "简短描述，最多 132 个字符。"
+  },
+  "actionTitle": {
+    "message": "Weee 跟买匹配 · 打开 Weee 后激活",
+    "description": "打开 Weee 页面前工具栏按钮的提示。"
+  }
+}

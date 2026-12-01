@@ -64,5 +64,20 @@ Content-Type: application/json
 ## 发布
 
 - 打包：`yarn package:extension`，先跑测试，再生成 `dist/weee-shared-match-<版本号>.zip`。
-- Chrome Web Store 的商品说明、权限理由、数据披露和截图见 [Chrome Web Store 提交材料](docs/chrome-web-store.md)；隐私政策见 [docs/privacy-policy.md](docs/privacy-policy.md)。
+- Chrome Web Store 的商品说明、权限理由、数据披露和发布前检查见 [Chrome Web Store 发布说明](docs/chrome-web-store.md)；隐私政策见 [docs/privacy-policy.md](docs/privacy-policy.md)。
+
+## English
+
+**Weee Shared Match** is an unofficial Chrome extension plus a self-hostable sharing service. It is not affiliated with Weee!, Inc.
+
+- The service imports public buy-along (Weeebates) share links from the [USCardForum Weee thread](https://www.uscardforum.com/t/topic/382456) every 6 hours, and users can share their own links in one click from Weee's share page.
+- The extension downloads that catalog and, on Weee pages, marks items that may have a buy-along discount: product cards, product pages, the cart and the checkout item list. It never uploads your cart.
+- After you claim a buy-along coupon, it remembers the coupon's eligible items on your device, and at checkout annotates each coupon in Weee's coupon list with the items it covers and the estimated saving.
+- The UI text is currently Chinese only; the extension name and description are localized (`extension/_locales`).
+
+**Install from source:** open `chrome://extensions`, enable Developer mode, click "Load unpacked" and choose the `extension/` folder. Refresh any open Weee tabs.
+
+**Develop:** `yarn install`, `yarn test`. `yarn package:extension` builds the store zip in `dist/`. To run your own service, copy `server/wrangler.example.toml` to `server/wrangler.toml`, fill in your D1 database ID and Turnstile site key, set the `TURNSTILE_SECRET` and `ADMIN_KEY` secrets (and `IMPORT_KEY` if you use the batch import API), then run `yarn db:migrate:remote` and `yarn worker:deploy`. Point `extension/lib/config.js` and the `host_permissions` in `extension/manifest.json` at your Worker.
+
+See the [privacy policy](docs/privacy-policy.md) (Chinese and English) and the [API notes](docs/shared-api.md). Licensed under MIT.
 

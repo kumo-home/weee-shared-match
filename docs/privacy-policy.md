@@ -1,6 +1,6 @@
 # 隐私政策 · Privacy Policy
 
-适用于 Chrome 扩展「Weee 跟买匹配」及其共享服务。生效日期：2026 年 12 月 1 日。
+适用于 Chrome 扩展「Weee 跟买匹配」（英文名 Weee Shared Match）及其共享服务。生效日期：2026 年 12 月 1 日。
 
 本扩展是非官方工具，与 Weee!, Inc. 没有关联。
 
@@ -63,7 +63,7 @@
 
 ## English summary
 
-"Weee 跟买匹配" is an unofficial extension, not affiliated with Weee!, Inc.
+Weee Shared Match ("Weee 跟买匹配") is an unofficial extension, not affiliated with Weee!, Inc.
 
 - **Pages read:** It runs only on www.weee.com, www.sayweee.com and one uscardforum.com thread. It reads product names, prices and quantities, coupon details shown by Weee, and follow-buy page data to match community buy-along links and estimate coupon savings. This happens locally in the browser.
 - **Stored locally:** The synced public catalog, claimed coupon details (deleted at expiry or after checkout), follow-buy page IDs you opened (24 hours), optional private imports and settings. Uninstalling removes them.

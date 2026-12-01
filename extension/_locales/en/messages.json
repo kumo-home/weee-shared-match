@@ -1,0 +1,14 @@
+{
+  "extName": {
+    "message": "Weee Shared Match",
+    "description": "Extension name shown in Chrome and the Chrome Web Store."
+  },
+  "extDescription": {
+    "message": "Unofficial: syncs community buy-along links, flags matching items on Weee, and compares claimed coupons at checkout.",
+    "description": "Short description, at most 132 characters."
+  },
+  "actionTitle": {
+    "message": "Weee Shared Match · active on Weee pages",
+    "description": "Toolbar button tooltip before a Weee page is opened."
+  }
+}
