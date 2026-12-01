@@ -26,7 +26,7 @@
 
 使用 Yarn：`yarn install`、`yarn test`。扩展代码位于 `extension/`；`server/app.mjs` 定义版本化 API，`server/d1.mjs` 负责持久化，`server/forum-import.mjs` 解析论坛 RSS，`server/worker.mjs` 是 Cloudflare 入口。接口和数据边界见 [共享 API 说明](docs/shared-api.md)。保持 `/api/v1` 协议，可在将来更换 D1 或 Worker。
 
-1. 复制 `server/wrangler.example.toml` 为被忽略的 `server/wrangler.toml`，填入自己的 D1 database ID 与公开的 Turnstile site key。
+1. 复制 `server/wrangler.example.toml` 为被忽略的 `server/wrangler.toml`，填入自己的 D1 database ID 与公开的 Turnstile site key。其中的 `[[ratelimits]]` 段为分享接口按 IP 限流（默认每分钟 10 次），公开服务前请保留。
 2. 在 Cloudflare 为 Worker 设置 `TURNSTILE_SECRET` 和 `ADMIN_KEY` 两个 Secret。需要从其他服务批量导入时，另设独立的 `IMPORT_KEY`（见下文「批量导入」）。不要把密钥值放进扩展、配置文件或 Git。
 3. 本地运行 `yarn db:migrate:local` 和 `yarn worker:dev`。远端先运行 `yarn db:migrate:remote`，再运行 `yarn worker:deploy`。Wrangler 配置的 Cron 每 6 小时执行一次论坛导入与过期记录清理。
 
@@ -60,4 +60,9 @@ Content-Type: application/json
 - 返回 `{ created, duplicates, rejected, results: [{ id, state }] }`，重复的 Weee ID 不会重复写入。
 
 另一个同账号的 Worker 调用时，请用 [服务绑定](https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/) 指向 `weee-shared-match`，因为 workers.dev 上的 Worker 之间不能直接互相 fetch。
+
+## 发布
+
+- 打包：`yarn package:extension`，先跑测试，再生成 `dist/weee-shared-match-<版本号>.zip`。
+- Chrome Web Store 的商品说明、权限理由、数据披露和截图见 [Chrome Web Store 提交材料](docs/chrome-web-store.md)；隐私政策见 [docs/privacy-policy.md](docs/privacy-policy.md)。
 

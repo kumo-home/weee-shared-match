@@ -43,3 +43,43 @@ test("falls back to goods-name and strips SNAP tag", () => {
   assert.equal(cart.capture(document, "/zh/category/vegetables").reason, "not_cart");
   assert.deepEqual(cart.items(document, "/zh/category/vegetables"), []);
 });
+
+test("reads expanded checkout lines and rejects an incomplete subtotal", () => {
+  // Rows are found from their titles; Weee does not tag every row's image.
+  function line(name, quantity, unit, total) {
+    const title = { textContent: name };
+    const row = {
+      querySelector(selector) {
+        if (selector.includes("product-title")) return title;
+        if (selector.includes("product-quantity")) return { textContent: String(quantity) };
+        if (selector.includes("product-price")) return { textContent: unit };
+        return null;
+      },
+      querySelectorAll: selector => selector.includes("product-title") ? [title] : [{ textContent: unit }, { textContent: total }]
+    };
+    title.parentElement = { querySelector: () => null, parentElement: row };
+    return title;
+  }
+  const panel = { querySelectorAll: () => [
+    line("极上 猪绞肉 冷冻 1 磅", 2, "$6.29", "$12.58"),
+    line("油麦菜 0.95-1.05 磅", 1, "$3.99", "$3.99")
+  ] };
+  let subtotal = "$16.57";
+  const section = { textContent: "3 件商品总共", parentElement: {
+    querySelector: () => ({ get textContent() { return subtotal; } })
+  } };
+  const document = { querySelectorAll(selector) {
+    return selector.includes("product-panel") ? [panel] : [section];
+  } };
+  assert.deepEqual(cart.checkoutSnapshot(document, "/zh/order/checkout"), [
+    { name: "极上 猪绞肉 冷冻 1 磅", quantity: 2, unitPriceCents: 629, lineTotalCents: 1258 },
+    { name: "油麦菜 0.95-1.05 磅", quantity: 1, unitPriceCents: 399, lineTotalCents: 399 }
+  ]);
+  assert.deepEqual(cart.checkoutItems(document, "/zh/order/checkout").map(item => [item.kind, item.name]), [
+    ["checkout", "极上 猪绞肉 冷冻 1 磅"], ["checkout", "油麦菜 0.95-1.05 磅"]
+  ]);
+  assert.deepEqual(cart.checkoutItems(document, "/zh/cart"), []);
+  subtotal = "$16.58";
+  assert.equal(cart.checkoutSnapshot(document, "/zh/order/checkout"), null);
+  assert.equal(cart.checkoutItems(document, "/zh/order/checkout").length, 2);
+});

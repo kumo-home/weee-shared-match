@@ -4,9 +4,12 @@
   const OFFER_ATTRIBUTE = "data-weee-shared-match-offers";
   const TILE_ATTRIBUTE = "data-weee-shared-match-tile";
   const TOOLTIP_ID = "weee-shared-match-tooltip";
+  const ESTIMATE_ATTRIBUTE = "data-weee-follow-buy-estimate";
+  const CART_SUMMARY_ID = "weee-follow-buy-cart-summary";
   const INLINE_LIMIT = 2;
   let lastSignature = "";
   let cachedMatches = [];
+  let cachedCoupons = [];
   let requestVersion = 0;
   let timer;
   let tooltip;
@@ -33,7 +36,8 @@
     window.removeEventListener("scroll", positionTooltip, true);
     window.removeEventListener("resize", positionTooltip);
     hideTooltip();
-    for (const node of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "]")) node.remove();
+    for (const node of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "],[" + ESTIMATE_ATTRIBUTE + "]")) node.remove();
+    document.getElementById(CART_SUMMARY_ID)?.remove();
     for (const card of document.querySelectorAll(".weee-shared-match-card")) card.classList.remove("weee-shared-match-card");
   }
 
@@ -161,7 +165,8 @@
   function tileOverlay(item, bundles) {
     const image = item.card.querySelector('[data-testid="wid-product-card-image"]');
     const compact = image && image.getBoundingClientRect().width < 110;
-    const overlay = el("div", "", "weee-shared-match-tile" + (compact ? " weee-shared-match-tile--compact" : ""));
+    const variant = item.kind === "checkout" ? " weee-shared-match-tile--inline" : compact ? " weee-shared-match-tile--compact" : "";
+    const overlay = el(item.kind === "checkout" ? "span" : "div", "", "weee-shared-match-tile" + variant);
     overlay.setAttribute(TILE_ATTRIBUTE, "");
     overlay.dataset.signature = signatureOf(bundles);
     const trigger = el("a", "", "weee-shared-match-tile__trigger");
@@ -225,25 +230,101 @@
     else item.card.append(overlay);
   }
 
+  // Checkout lines get the same ticket icon as product cards, placed after the title.
+  function renderCheckoutIcon(item, bundles) {
+    const existing = item.card.querySelector("[" + TILE_ATTRIBUTE + "]");
+    if (!bundles.length) { existing?.remove(); return; }
+    if (existing?.dataset.signature === signatureOf(bundles) && existing.previousElementSibling === item.nameNode) return;
+    const icon = tileOverlay(item, bundles);
+    existing?.remove();
+    item.nameNode.insertAdjacentElement("afterend", icon);
+  }
+
   function currentItems() {
     return [
       ...WeeeCart.items(document, location.pathname).map(item => ({ ...item, kind: "cart" })),
-      ...WeeeCatalog.items(document, location.pathname)
+      ...WeeeCatalog.items(document, location.pathname),
+      ...WeeeCart.checkoutItems(document, location.pathname)
     ];
+  }
+
+  function priceCents(value) {
+    const match = String(value || "").match(/\$\s*([\d,]+)\.(\d{2})(?!\d)/);
+    return match ? Number(match[1].replace(/,/g, "")) * 100 + Number(match[2]) : null;
+  }
+
+  function itemPrice(item) {
+    if (item.kind === "cart") return priceCents(item.card.querySelector('[data-testid$="-goods-price"]')?.textContent);
+    if (item.kind === "tile") return priceCents(item.card.querySelector('[data-testid="wid-product-card-price"]')?.textContent);
+    const part = item.card.querySelector('[data-testid="wid-pdp-price-left-part"]');
+    const dollars = Number(part?.children?.[1]?.textContent);
+    const cents = Number(part?.children?.[2]?.children?.[0]?.textContent);
+    return Number.isSafeInteger(dollars) && Number.isSafeInteger(cents) && cents >= 0 && cents < 100
+      ? dollars * 100 + cents : null;
+  }
+
+  function renderEstimate(item) {
+    const existing = item.card.querySelector("[" + ESTIMATE_ATTRIBUTE + "]");
+    const price = itemPrice(item);
+    if (price === null || !cachedCoupons.length) { existing?.remove(); return; }
+    const productId = item.kind === "tile" ? Number(item.card.dataset.productId) :
+      item.kind === "detail" ? Number(location.pathname.match(/\/product\/[^/]+\/(\d+)/)?.[1]) : null;
+    const candidates = WeeeCoupons.estimate(cachedCoupons,
+      [{ productId, name: item.name, quantity: 1, unitPriceCents: price }]);
+    const saving = candidates[0]?.savingsCents || 0;
+    if (!saving) { existing?.remove(); return; }
+    const target = item.kind === "cart" ? item.card.querySelector('[data-testid$="-goods-price"]') :
+      item.kind === "tile" ? item.card.querySelector('[data-testid="wid-product-card-price"]') :
+        item.card.querySelector('[data-testid="wid-pdp-price-left-part"]');
+    if (!target) { existing?.remove(); return; }
+    const label = `（跟买预估 $${((price - saving) / 100).toFixed(2)}）`;
+    if (existing?.textContent === label && existing.previousElementSibling === target) return;
+    const hint = el("span", label, "weee-follow-buy-estimate");
+    hint.setAttribute(ESTIMATE_ATTRIBUTE, "");
+    hint.title = "单件估算；多张跟买券不能叠加，实际减免以 Weee 结算页为准";
+    existing?.remove();
+    target.insertAdjacentElement("afterend", hint);
+  }
+
+  function renderCartSummary(items) {
+    const existing = document.getElementById(CART_SUMMARY_ID);
+    const cartItems = items.filter(item => item.kind === "cart");
+    if (!/\/(?:[a-z]{2,3}\/)?cart\/?$/i.test(location.pathname) || !cartItems.length || !cachedCoupons.length) {
+      existing?.remove();
+      return;
+    }
+    const cart = cartItems.map(item => ({
+      name: item.name,
+      quantity: Number(item.card.querySelector('[data-testid="btn-atc-quantity"]')?.textContent),
+      unitPriceCents: itemPrice(item)
+    }));
+    if (cart.some(item => !Number.isSafeInteger(item.quantity) || item.quantity < 1 ||
+        !Number.isSafeInteger(item.unitPriceCents))) { existing?.remove(); return; }
+    const best = WeeeCoupons.estimate(cachedCoupons, cart)[0];
+    if (!best?.savingsCents) { existing?.remove(); return; }
+    const record = cachedCoupons.find(item => item.code === best.code);
+    const label = `已领跟买券：${record.rate}% 券（券码末四位 ${best.code.slice(-4)}）预计最多省 $${(best.savingsCents / 100).toFixed(2)}。结算只可选一张券；若 Weee 默认减免更低，请手动切换并核对实际金额。`;
+    const banner = existing || el("div", "", "weee-follow-buy-cart-summary");
+    banner.id = CART_SUMMARY_ID;
+    if (banner.textContent !== label) banner.textContent = label;
+    if (banner.nextElementSibling !== cartItems[0].card) cartItems[0].card.insertAdjacentElement("beforebegin", banner);
   }
 
   function render(items, matches) {
     const cards = new Set(items.map(item => item.card));
     const matchedProducts = new Set();
-    for (const existing of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "]")) {
+    for (const existing of document.querySelectorAll("[" + OFFER_ATTRIBUTE + "],[" + TILE_ATTRIBUTE + "],[" + ESTIMATE_ATTRIBUTE + "]")) {
       if (![...cards].some(card => card.contains(existing))) existing.remove();
     }
     for (const item of items) {
       const bundles = offersFor(matches, item.name);
       if (bundles.length) matchedProducts.add(WeeeCore.normalizeName(item.name));
       if (item.kind === "tile") renderTile(item, bundles);
+      else if (item.kind === "checkout") renderCheckoutIcon(item, bundles);
       else renderInline(item, bundles);
+      renderEstimate(item);
     }
+    renderCartSummary(items);
     if (activeTrigger && !document.contains(activeTrigger)) hideTooltip();
     reportMatchCount(matchedProducts.size);
   }
@@ -287,6 +368,9 @@
       const matches = await lookupMatches(items.map(item => item.name));
       if (stopped || version !== requestVersion) return;
       cachedMatches = matches;
+      const coupons = await chrome.runtime.sendMessage({ type: "COUPON_LIST" });
+      if (stopped || version !== requestVersion) return;
+      cachedCoupons = coupons?.ok && Array.isArray(coupons.coupons) ? coupons.coupons : [];
     } catch (error) {
       if (stopped || version !== requestVersion) return;
       if (isContextInvalidated(error)) { stop(); return; }
@@ -302,6 +386,7 @@
     if (message?.type === "CAPTURE_CART") sendResponse(WeeeCart.capture(document, location.pathname));
     if (message?.type === "GET_PAGE_MATCH_STATUS") sendResponse({ count: matchedProductCount });
     if (message?.type === "PUBLIC_UPDATED") refresh(true);
+    if (message?.type === "COUPON_UPDATED") refresh(true);
   }
 
   function onVisibilityChange() { if (!document.hidden) refresh(true); }

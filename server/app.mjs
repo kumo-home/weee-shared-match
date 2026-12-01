@@ -100,7 +100,8 @@ function parseImportBatch(body, currentTime) {
   return entries;
 }
 
-export function createApp({ repository, verifyHuman, adminKey, importKey, now = Date.now }) {
+// allowSubmission(request) gates the two public write endpoints (per-client rate limit).
+export function createApp({ repository, verifyHuman, adminKey, importKey, now = Date.now, allowSubmission = async () => true }) {
   return async function handle(request) {
     const url = new URL(request.url);
     try {
@@ -127,6 +128,7 @@ export function createApp({ repository, verifyHuman, adminKey, importKey, now = 
         const fromExtension = /^chrome-extension:\/\/[a-p]{32}$/.test(origin || "") ||
           (!origin && request.headers.get("x-weee-match-extension") === "1");
         if (!fromPage && !fromExtension) return json({ error: "invalid_origin" }, 403);
+        if (!await allowSubmission(request)) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
         const body = await readJson(request);
         const share = parseSubmission(body);
         if (!share) return json({ error: "invalid_share" }, 400);
@@ -145,6 +147,7 @@ export function createApp({ repository, verifyHuman, adminKey, importKey, now = 
       }
       if (request.method === "POST" && url.pathname === "/api/v1/submissions") {
         if (request.headers.get("origin") !== url.origin) return json({ error: "invalid_origin" }, 403);
+        if (!await allowSubmission(request)) return json({ error: "rate_limited" }, 429, { "retry-after": "60" });
         const body = await readJson(request);
         const submission = parseSubmission(body);
         if (!submission || typeof body?.turnstileToken !== "string" || body.turnstileToken.length > 2048) return json({ error: "invalid_submission" }, 400);

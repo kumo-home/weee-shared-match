@@ -40,6 +40,66 @@
     return { names, reason: names.length ? null : "not_found" };
   }
 
-  root.WeeeCart = { capture, isCartPath, itemName, items };
+  function cents(value) {
+    const match = String(value || "").match(/\$\s*([\d,]+)\.(\d{2})(?!\d)/);
+    return match ? Number(match[1].replace(/,/g, "")) * 100 + Number(match[2]) : null;
+  }
+
+  const CHECKOUT_TITLE = '[data-testid="wid-checkout-review-order-card-product-title"]';
+
+  // Each expanded checkout line, found from its title: not every row tags its image.
+  function checkoutRows(document) {
+    const rows = [];
+    for (const panel of document.querySelectorAll('[data-testid="wid-checkout-review-order-card-product-panel"]')) {
+      for (const title of panel.querySelectorAll(CHECKOUT_TITLE)) {
+        let row = title.parentElement;
+        while (row && row !== panel && !(row.querySelector('[data-testid="wid-checkout-review-order-card-product-quantity"]') &&
+          row.querySelector('[data-testid="wid-checkout-review-order-card-product-price"]'))) row = row.parentElement;
+        rows.push({ title, row: row && row !== panel && row.querySelectorAll(CHECKOUT_TITLE).length === 1 ? row : null });
+      }
+    }
+    return rows;
+  }
+
+  // Checkout lines as match targets, like product cards on shopping pages.
+  function checkoutItems(document, pathname) {
+    if (!/\/(?:[a-z]{2,3}\/)?order\/checkout\/?$/i.test(pathname)) return [];
+    return checkoutRows(document).filter(({ row }) => row).map(({ title, row }) => ({
+      card: row, nameNode: title, name: title.textContent.replace(/\s+/g, " ").trim(), kind: "checkout"
+    })).filter(item => item.name.length >= 2 && item.name.length <= 180);
+  }
+
+  // Weee renders line prices only after its own checkout product panel is expanded.
+  function checkoutSnapshot(document, pathname) {
+    if (!/\/(?:[a-z]{2,3}\/)?order\/checkout\/?$/i.test(pathname)) return null;
+    const items = [];
+    for (const { title, row } of checkoutRows(document)) {
+      if (!row) return null;
+      const name = title.textContent?.replace(/\s+/g, " ").trim();
+      const quantity = Number(row.querySelector('[data-testid="wid-checkout-review-order-card-product-quantity"]')?.textContent?.trim());
+      const prices = [...row.querySelectorAll('[data-testid="wid-checkout-review-order-card-product-price"]')];
+      const unitPriceCents = cents(prices[0]?.textContent);
+      const lineTotalCents = cents(prices.at(-1)?.textContent);
+      if (!name || !Number.isSafeInteger(quantity) || quantity < 1 || unitPriceCents === null || lineTotalCents === null) return null;
+      items.push({ name, quantity, unitPriceCents, lineTotalCents });
+    }
+    if (!items.length) return null;
+    const sections = [...document.querySelectorAll('[data-testid="wid-checkout-review-order-card-sub-total-qty"]')];
+    if (!sections.length) return null;
+    let expectedQuantity = 0;
+    let expectedCents = 0;
+    for (const section of sections) {
+      const quantity = Number(section.textContent.match(/\d+/)?.[0]);
+      const total = cents(section.parentElement?.querySelector('[data-testid="wid-checkout-review-order-card-sub-total-price"]')?.textContent);
+      if (!Number.isSafeInteger(quantity) || total === null) return null;
+      expectedQuantity += quantity;
+      expectedCents += total;
+    }
+    if (items.reduce((sum, item) => sum + item.quantity, 0) !== expectedQuantity ||
+        items.reduce((sum, item) => sum + item.lineTotalCents, 0) !== expectedCents) return null;
+    return items;
+  }
+
+  root.WeeeCart = { capture, isCartPath, itemName, items, checkoutSnapshot, checkoutItems };
   if (typeof module !== "undefined" && module.exports) module.exports = root.WeeeCart;
 })(typeof self !== "undefined" ? self : globalThis);

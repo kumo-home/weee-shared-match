@@ -77,8 +77,15 @@ export default {
       const result = await response.json();
       return result.success === true && result.hostname === new URL(request.url).hostname;
     };
+    // Workers Rate Limiting binding (see wrangler.example.toml); without it, writes are not limited.
+    // Cloudflare documents this limiter as permissive and eventually consistent; it may let bursts through.
+    const allowSubmission = async incoming => {
+      if (!env.SHARE_LIMITER) return true;
+      const key = incoming.headers.get("cf-connecting-ip") || "unknown";
+      return (await env.SHARE_LIMITER.limit({ key })).success;
+    };
     return createApp({ repository: createD1Repository(env.DB), verifyHuman,
-      adminKey: env.ADMIN_KEY, importKey: env.IMPORT_KEY })(request);
+      adminKey: env.ADMIN_KEY, importKey: env.IMPORT_KEY, allowSubmission })(request);
   },
   async scheduled(_event, env) {
     const repository = createD1Repository(env.DB);

@@ -15,12 +15,13 @@ async function invalidatedPage(withProduct) {
   const document = {
     documentElement: {}, hidden: false,
     querySelectorAll: () => [],
+    getElementById: () => null,
     addEventListener() {}, removeEventListener() {}
   };
   const context = {
     document, location: { pathname: "/zh/" },
     window: { addEventListener() {}, removeEventListener() {} },
-    WeeeCart: { items: () => [] },
+    WeeeCart: { items: () => [], checkoutItems: () => [] },
     WeeeCatalog: { items: () => withProduct ? [item] : [] },
     WeeeCore: { normalizeName: value => value },
     chrome: { runtime: {

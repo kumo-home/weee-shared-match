@@ -120,3 +120,20 @@ test("submission requires same origin and verification; duplicate remains unchan
   assert.equal(records.size, 1);
   assert.equal((await handle(new Request(base + "/api/v1/admin/submissions"))).status, 401);
 });
+
+test("public write endpoints reject clients over the rate limit before reading the body", async () => {
+  const { records } = fixture();
+  const seen = [];
+  const handle = createApp({ repository: { async publish() { throw new Error("must not write"); },
+    async submit() { throw new Error("must not write"); } },
+    verifyHuman: async () => true, adminKey: "k", now: () => 1_800_000_000_000,
+    allowSubmission: async request => { seen.push(new URL(request.url).pathname); return false; } });
+  const share = await handle(post("/api/v1/shares", { url: shareUrl, productNames: ["青江菜 2 磅"] }));
+  assert.equal(share.status, 429);
+  assert.equal(share.headers.get("retry-after"), "60");
+  assert.deepEqual(await share.json(), { error: "rate_limited" });
+  assert.equal((await handle(post("/api/v1/submissions", { url: shareUrl, productNames: ["青江菜 2 磅"], turnstileToken: "valid" }))).status, 429);
+  assert.equal((await handle(post("/api/v1/shares", {}, { origin: "https://evil.example" }))).status, 403);
+  assert.deepEqual(seen, ["/api/v1/shares", "/api/v1/submissions"]);
+  assert.equal(records.size, 0);
+});

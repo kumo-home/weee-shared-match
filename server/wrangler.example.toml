@@ -10,5 +10,14 @@ database_id = "00000000-0000-0000-0000-000000000000" # Replace before remote dep
 [vars]
 TURNSTILE_SITE_KEY = "REPLACE_WITH_YOUR_TURNSTILE_SITE_KEY"
 
+# Per-IP limit for POST /api/v1/shares and /api/v1/submissions (Workers Rate Limiting).
+# namespace_id is any integer unique within your Cloudflare account.
+[[ratelimits]]
+name = "SHARE_LIMITER"
+namespace_id = "1001"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
 [triggers]
 crons = ["0 */6 * * *"] # UTC; the forum RSS feed contains only its newest posts.

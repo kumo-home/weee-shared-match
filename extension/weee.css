@@ -106,6 +106,24 @@
   outline-offset: 2px;
 }
 
+/* Checkout line: icon sits in the title's flex row instead of over an image. */
+.weee-shared-match-tile--inline {
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: 8px;
+  aspect-ratio: auto;
+  pointer-events: auto;
+}
+.weee-shared-match-tile--inline .weee-shared-match-tile__trigger {
+  top: 0;
+  left: 0;
+  bottom: auto;
+  width: 26px;
+  height: 26px;
+}
+
 .weee-shared-match-tile--compact {
   height: 100%;
   aspect-ratio: auto;
@@ -225,3 +243,64 @@
 }
 
 #weee-shared-match-share-status[data-kind="error"] { background: #9b3535; }
+
+/* A single-unit estimate from a locally claimed coupon; checkout remains authoritative. */
+.weee-follow-buy-estimate {
+  display: inline-block;
+  margin-inline-start: 6px;
+  color: #001ba5;
+  font-size: 0.84em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.weee-follow-buy-cart-summary {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 8px 0 14px;
+  padding: 12px 16px;
+  border: 1px solid #b7c8ff;
+  border-radius: 12px;
+  background: #eef3ff;
+  color: #001ba5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.weee-follow-buy-coupon-summary {
+  margin: 0 0 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #eef3ff;
+  color: #001ba5;
+  font: 600 13px/1.45 system-ui, -apple-system, "PingFang SC", sans-serif;
+}
+
+/* Sits inside Weee's coupon ticket, below its code and expiry. */
+.weee-follow-buy-coupon-note {
+  margin: 0 12px 12px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .93);
+  color: #22304a;
+  font: 12px/1.45 system-ui, -apple-system, "PingFang SC", sans-serif;
+  text-align: left;
+}
+.weee-follow-buy-coupon-note ul { margin: 0 0 4px; padding: 0; list-style: none; }
+.weee-follow-buy-coupon-note li { display: flex; justify-content: space-between; gap: 8px; margin: 1px 0; }
+.weee-follow-buy-coupon-note__minus { flex: none; color: #c4321c; font-weight: 600; }
+.weee-follow-buy-coupon-note a { margin-left: auto; color: #001ba5; text-decoration: underline; }
+.weee-follow-buy-coupon-note__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.weee-follow-buy-coupon-note__best {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #001ba5;
+  color: #fff;
+  font-size: 11px;
+}
