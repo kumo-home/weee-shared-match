@@ -1,4 +1,26 @@
-# Weee 跟买匹配
+# Weee 跟买匹配 · Weee Shared Match
+
+[![从 Chrome Web Store 安装](https://img.shields.io/badge/Chrome%20Web%20Store-%E5%AE%89%E8%A3%85-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![Chrome Web Store 版本](https://img.shields.io/chrome-web-store/v/enmopfpgdenkngflgpekojpphfineiih?label=version)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![用户数](https://img.shields.io/chrome-web-store/users/enmopfpgdenkngflgpekojpphfineiih?label=users)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![评分](https://img.shields.io/chrome-web-store/rating/enmopfpgdenkngflgpekojpphfineiih?label=rating)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![最近更新](https://img.shields.io/chrome-web-store/last-updated/enmopfpgdenkngflgpekojpphfineiih?label=updated)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+非官方 Chrome 扩展：在 Weee 购物时提示可跟买（Weeebates）的商品，结账时直接在优惠券上标出每张跟买券能省多少。与 Weee!, Inc. 无关。
+
+**[➜ 从 Chrome Web Store 安装](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)**
+
+<table>
+  <tr>
+    <td><img src="docs/store/screenshot-1-product-cards.png" alt="浏览商品时，匹配跟买链接的商品图片上出现票券图标，悬浮查看候选链接" width="400"></td>
+    <td><img src="docs/store/screenshot-3-coupon-notes.png" alt="结账时 Weee 优惠券列表里每张券下方显示覆盖的商品和预计减免，并标出最省的一张" width="400"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/store/screenshot-2-checkout-items.png" alt="结账页商品详情里，每件匹配商品旁同样有票券图标" width="400"></td>
+    <td><img src="docs/store/screenshot-4-popup.png" alt="扩展弹窗显示当前页面匹配数和共享目录条数，可一键分享自己的链接" width="400"></td>
+  </tr>
+</table>
 
 `weee-shared-match` 包含 Chrome 扩展和一个可自行部署的共享服务。服务端定时导入[美卡论坛 Weee 跟买贴](https://www.uscardforum.com/t/topic/382456)的公开分享链接；用户也可在 Weee 分享页一键发布自己的链接。扩展下载共享目录，在当前浏览器中匹配购物车和商品页，不上传购物车内容。
 
@@ -6,7 +28,7 @@
 
 带弹窗截图和逐步说明的版本见 [使用指南](docs/user-guide.md)。
 
-1. 在 Chrome 的 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指向本项目的 `extension/` 目录。已打开的 Weee 页面需刷新一次。
+1. 从 [Chrome Web Store](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih) 安装，然后刷新已打开的 Weee 页面。想用最新源码的开发者，也可以在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指向本项目的 `extension/` 目录；两种方式不要同时启用，否则页面上会出现两套提示。
 2. 扩展自动下载共享目录，有缓存时最多每 10 分钟同步一次；弹窗显示当前页面疑似匹配的商品数并检查目录更新，设置页可立即同步。购物车与商品详情页在匹配商品旁显示候选链接；商品卡片用单个票券图标显示提示，悬浮或键盘聚焦可查看详情。
 3. 在 Weee「我的订单」生成跟买链接后，可在分享详情页或分享菜单点击一键分享。链接和所选商品名会立即公开到共享目录。扩展弹窗也保留手动填写入口。
 4. 请在 Weee 页面确认实际商品、折扣与链接是否仍有效。商品名匹配只表示“疑似存在跟买优惠”。
@@ -75,7 +97,9 @@ Content-Type: application/json
 - After you claim a buy-along coupon, it remembers the coupon's eligible items on your device, and at checkout annotates each coupon in Weee's coupon list with the items it covers and the estimated saving.
 - The UI text is currently Chinese only; the extension name and description are localized (`extension/_locales`).
 
-**Install from source:** open `chrome://extensions`, enable Developer mode, click "Load unpacked" and choose the `extension/` folder. Refresh any open Weee tabs.
+**Install:** get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih), then refresh any open Weee tabs.
+
+**Install from source:** open `chrome://extensions`, enable Developer mode, click "Load unpacked" and choose the `extension/` folder. Don't keep the store version enabled at the same time, or matches will show up twice.
 
 **Develop:** `yarn install`, `yarn test`. `yarn package:extension` builds the store zip in `dist/`. To run your own service, copy `server/wrangler.example.toml` to `server/wrangler.toml`, fill in your D1 database ID and Turnstile site key, set the `TURNSTILE_SECRET` and `ADMIN_KEY` secrets (and `IMPORT_KEY` if you use the batch import API), then run `yarn db:migrate:remote` and `yarn worker:deploy`. Point `extension/lib/config.js` and the `host_permissions` in `extension/manifest.json` at your Worker.
 

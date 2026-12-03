@@ -21,8 +21,9 @@ yarn package:extension
 | 类别 | 购物（Shopping） |
 | 语言 | 默认英文（`default_locale: en`），另提供「中文（简体）」商品详情，分别使用下面的中英文详细说明 |
 | 图标 | zip 内 `icons/active-128.png` |
-| 截图 | `docs/store/screenshot-1-product-cards.png` 至 `docs/store/screenshot-4-popup.png`（1280×800） |
-| 小型宣传图块 | `docs/store/promo-small-440x280.png` |
+| 全局截图（Global screenshots） | 英文版 `docs/store/screenshot-1-product-cards-en.png` 至 `screenshot-4-popup-en.png`（1280×800），未单独本地化的语言都显示这一套 |
+| 本地化截图 · 中文（简体） | `docs/store/screenshot-1-product-cards.png` 至 `screenshot-4-popup.png`（1280×800） |
+| 小型宣传图块（全局） | 英文版 `docs/store/promo-small-440x280-en.png`；中文版 `promo-small-440x280.png` 备用 |
 | 官方网址 / 支持网址 | `https://github.com/kumo-home/weee-shared-match` |
 
 **详细说明 · 中文（简体）**：
@@ -97,7 +98,7 @@ Help shoppers on Weee find and compare community-shared buy-along (Weeebates) di
 
 **是否使用远程代码 / Remote code**：否 / No. All JavaScript is included in the extension package.
 
-**数据使用披露**：只声明「网站内容」（Website content），因为用户主动分享时会上传所选商品名和跟买链接 ID。其他类别（个人身份信息、财务和付款信息、身份验证信息、个人通讯、位置、网络历史记录、用户活动、健康信息）均不涉及。
+**数据使用披露**：声明「网站内容」（Website content）和「位置」（Location）。网站内容：用户主动分享时会上传所选商品名和跟买链接 ID。位置：共享服务按请求 IP 地址做分享限流（不写入数据库），表单把 IP 地址归在此类，因此一并声明，与隐私政策一致。其他类别（个人身份信息、健康信息、财务和付款信息、身份验证信息、个人通讯、网络历史记录、用户活动）均不涉及：购物车、优惠券和浏览页面只在本机处理，不上传。
 
 并确认全部三项承诺：
 
