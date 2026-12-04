@@ -18,12 +18,15 @@
         record.products.length < 1 || record.products.length > 100) return null;
     const products = [];
     const seen = new Set();
+    // Weee may list an eligible product ID without showing that product on the page
+    // (for example one no longer sold). Skip such entries instead of losing the coupon.
     for (const item of record.products) {
       const id = Number(item?.id);
       const name = String(item?.name || "").replace(/\s+/g, " ").trim();
-      if (!Number.isSafeInteger(id) || id < 1 || name.length < 2 || name.length > 180) return null;
+      if (!Number.isSafeInteger(id) || id < 1 || name.length < 2 || name.length > 180) continue;
       if (!seen.has(id)) { seen.add(id); products.push({ id, name }); }
     }
+    if (!products.length) return null;
     return { shareId: record.shareId, code: record.code, rate: record.rate,
       expiresAt: record.expiresAt, products };
   }

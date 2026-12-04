@@ -1,15 +1,16 @@
 # Weee 跟买匹配 · Weee Shared Match
 
-[![从 Chrome Web Store 安装](https://img.shields.io/badge/Chrome%20Web%20Store-%E5%AE%89%E8%A3%85-4285F4?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
-[![Chrome Web Store 版本](https://img.shields.io/chrome-web-store/v/enmopfpgdenkngflgpekojpphfineiih?label=version)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
-[![用户数](https://img.shields.io/chrome-web-store/users/enmopfpgdenkngflgpekojpphfineiih?label=users)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
-[![评分](https://img.shields.io/chrome-web-store/rating/enmopfpgdenkngflgpekojpphfineiih?label=rating)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
-[![最近更新](https://img.shields.io/chrome-web-store/last-updated/enmopfpgdenkngflgpekojpphfineiih?label=updated)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![从 Chrome Web Store 安装](https://img.shields.io/badge/Chrome%20Web%20Store-%E5%AE%89%E8%A3%85-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![Chrome Web Store 版本](https://img.shields.io/chrome-web-store/v/enmopfpgdenkngflgpekojpphfineiih?label=version&style=flat-square)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![用户数](https://img.shields.io/chrome-web-store/users/enmopfpgdenkngflgpekojpphfineiih?label=users&style=flat-square)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![评分](https://img.shields.io/chrome-web-store/rating/enmopfpgdenkngflgpekojpphfineiih?label=rating&style=flat-square)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![最近更新](https://img.shields.io/chrome-web-store/last-updated/enmopfpgdenkngflgpekojpphfineiih?label=updated&style=flat-square)](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)
+[![GitHub Release](https://img.shields.io/github/v/release/kumo-home/weee-shared-match?style=flat-square&label=release)](https://github.com/kumo-home/weee-shared-match/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
 非官方 Chrome 扩展：在 Weee 购物时提示可跟买（Weeebates）的商品，结账时直接在优惠券上标出每张跟买券能省多少。与 Weee!, Inc. 无关。
 
-**[➜ 从 Chrome Web Store 安装](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)**
+**[➜ 从 Chrome Web Store 安装](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)**　·　[或从 GitHub Release 下载安装包](https://github.com/kumo-home/weee-shared-match/releases/latest)
 
 <table>
   <tr>
@@ -28,7 +29,12 @@
 
 带弹窗截图和逐步说明的版本见 [使用指南](docs/user-guide.md)。
 
-1. 从 [Chrome Web Store](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih) 安装，然后刷新已打开的 Weee 页面。想用最新源码的开发者，也可以在 `chrome://extensions` 开启开发者模式，选择「加载已解压的扩展程序」，指向本项目的 `extension/` 目录；两种方式不要同时启用，否则页面上会出现两套提示。
+1. 安装（任选一种，只启用一种，否则页面上会出现两套提示）：
+   - **Chrome Web Store（推荐）**：打开 [商店页面](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih) 点「添加至 Chrome」，之后会自动更新。
+   - **GitHub Release 安装包**：在 [Releases](https://github.com/kumo-home/weee-shared-match/releases/latest) 下载 `weee-shared-match-<版本号>.zip` 并解压到一个固定的文件夹；在 `chrome://extensions` 开启「开发者模式」，点「加载已解压的扩展程序」，选择解压后的文件夹。这种方式不会自动更新，新版本需重新下载并替换文件夹，再在扩展页点「重新加载」。解压后的文件夹不要删除或移动。
+   - **源码**：同上，直接选择本项目的 `extension/` 目录，适合开发者。
+
+   安装后刷新已打开的 Weee 页面。
 2. 扩展自动下载共享目录，有缓存时最多每 10 分钟同步一次；弹窗显示当前页面疑似匹配的商品数并检查目录更新，设置页可立即同步。购物车与商品详情页在匹配商品旁显示候选链接；商品卡片用单个票券图标显示提示，悬浮或键盘聚焦可查看详情。
 3. 在 Weee「我的订单」生成跟买链接后，可在分享详情页或分享菜单点击一键分享。链接和所选商品名会立即公开到共享目录。扩展弹窗也保留手动填写入口。
 4. 请在 Weee 页面确认实际商品、折扣与链接是否仍有效。商品名匹配只表示“疑似存在跟买优惠”。
@@ -86,6 +92,7 @@ Content-Type: application/json
 ## 发布
 
 - 打包：`yarn package:extension`，先跑测试，再生成 `dist/weee-shared-match-<版本号>.zip`。
+- GitHub Release：把 `extension/manifest.json` 的 `version` 调高并提交后，推送同名标签（例如 `git tag v1.0.1 && git push origin v1.0.1`），[release 工作流](.github/workflows/release.yml) 会运行测试、打包，并把 zip 附到对应的 Release。标签和版本号不一致时工作流会失败。
 - Chrome Web Store 的商品说明、权限理由、数据披露和发布前检查见 [Chrome Web Store 发布说明](docs/chrome-web-store.md)；隐私政策见 [docs/privacy-policy.md](docs/privacy-policy.md)。
 
 ## English
@@ -97,9 +104,13 @@ Content-Type: application/json
 - After you claim a buy-along coupon, it remembers the coupon's eligible items on your device, and at checkout annotates each coupon in Weee's coupon list with the items it covers and the estimated saving.
 - The UI text is currently Chinese only; the extension name and description are localized (`extension/_locales`).
 
-**Install:** get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih), then refresh any open Weee tabs.
+**Install** (enable only one copy, or matches show up twice):
 
-**Install from source:** open `chrome://extensions`, enable Developer mode, click "Load unpacked" and choose the `extension/` folder. Don't keep the store version enabled at the same time, or matches will show up twice.
+- **Chrome Web Store (recommended):** add it from the [store page](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih); it updates automatically.
+- **GitHub Release zip:** download `weee-shared-match-<version>.zip` from [Releases](https://github.com/kumo-home/weee-shared-match/releases/latest) and unzip it to a folder you'll keep. Open `chrome://extensions`, enable Developer mode, click "Load unpacked" and choose that folder. It does not auto-update: download the new zip, replace the folder and click "Reload".
+- **From source:** same as above, but choose the repo's `extension/` folder.
+
+Refresh any open Weee tabs after installing.
 
 **Develop:** `yarn install`, `yarn test`. `yarn package:extension` builds the store zip in `dist/`. To run your own service, copy `server/wrangler.example.toml` to `server/wrangler.toml`, fill in your D1 database ID and Turnstile site key, set the `TURNSTILE_SECRET` and `ADMIN_KEY` secrets (and `IMPORT_KEY` if you use the batch import API), then run `yarn db:migrate:remote` and `yarn worker:deploy`. Point `extension/lib/config.js` and the `host_permissions` in `extension/manifest.json` at your Worker.
 

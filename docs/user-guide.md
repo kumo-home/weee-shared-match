@@ -7,7 +7,9 @@
 1. 打开 [Chrome Web Store 上的 Weee Shared Match](https://chromewebstore.google.com/detail/weee-shared-match/enmopfpgdenkngflgpekojpphfineiih)，点击「添加至 Chrome」。
 2. 打开或刷新 Weee 页面。扩展会自动同步共享目录；首次同步需要稍等片刻。
 
-开发者也可以从源码安装：在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展程序」，选择本项目的 `extension/` 文件夹。商店版和源码版不要同时启用，否则页面上会出现两套提示。
+不方便使用商店时，也可以从 [GitHub Releases](https://github.com/kumo-home/weee-shared-match/releases/latest) 下载 `weee-shared-match-<版本号>.zip`，解压到一个固定的文件夹，在 `chrome://extensions` 开启「开发者模式」，点击「加载已解压的扩展程序」并选择这个文件夹。这种方式不会自动更新：有新版本时重新下载、替换文件夹，再在扩展页点「重新加载」。开发者也可以直接选择本项目的 `extension/` 文件夹，从源码安装。
+
+商店版、Release 版和源码版只启用一个，否则页面上会出现两套提示。
 
 在非 Weee 标签页，工具栏图标显示为灰色。进入 Weee 页面后，图标变为蓝色；有疑似匹配商品时，图标上的数字显示**当前已加载页面**的匹配商品数，超过 20 个显示 `20+`。
 

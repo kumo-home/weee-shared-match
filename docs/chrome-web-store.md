@@ -12,6 +12,8 @@ yarn package:extension
 
 该命令先运行测试，再生成 `dist/weee-shared-match-<版本号>.zip`（`manifest.json` 在 zip 根目录，不含 SVG 源文件）。商店要求每次上传的版本号递增，提交前先调高 `extension/manifest.json` 的 `version`。
 
+同一个 zip 也会发布到 GitHub Releases：调高版本号并提交后，推送 `v<版本号>` 标签，`.github/workflows/release.yml` 会自动测试、打包并创建 Release。
+
 ## 2. 商品详情（Store listing）
 
 | 字段 | 填写内容 |

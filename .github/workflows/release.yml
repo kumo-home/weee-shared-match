@@ -1,0 +1,46 @@
+# Push a tag such as v1.0.1 to test, package and attach the extension zip to a GitHub Release.
+# The tag must match "version" in extension/manifest.json.
+name: Release extension
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Check tag matches manifest version
+        run: |
+          version=$(node -p "require('./extension/manifest.json').version")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match manifest version $version"
+            exit 1
+          fi
+
+      # Tests and packaging use only Node built-ins and zip, so no dependency install is needed.
+      - name: Test
+        run: node --test tests/*.test.mjs
+
+      - name: Package
+        run: node scripts/package-extension.mjs
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=$(ls dist/weee-shared-match-*.zip)
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$zip" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$zip" --title "Weee Shared Match $GITHUB_REF_NAME" --generate-notes
+          fi

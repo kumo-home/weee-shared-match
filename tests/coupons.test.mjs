@@ -121,3 +121,18 @@ test("follow-buy re-read uses the server page and ignores redirects away from it
   assert.equal(await Coupons.fetchFollowBuy(id, { fetchPage: async () => new Response("x", { status: 500 }) }), null);
   assert.equal(await Coupons.fetchFollowBuy("../account", { fetchPage: () => assert.fail("must not fetch") }), null);
 });
+
+test("a coupon is kept when Weee lists an eligible product ID that the page does not show", () => {
+  const path = `/zh/order/share/grocery/follow-buy/${udon.shareId}`;
+  const page = (ids, basic) => ({ props: { pageProps: { data: {
+    orderShare: { uuid: udon.shareId },
+    coupon: { code: udon.code, percentage: 10, expiration_timestamp: (now + 3_600_000) / 1000, weeebates_ids: ids },
+    basicProducts: basic, perferenceProducts: []
+  } } } });
+  // Real case: 15 eligible IDs, 14 products shown; ID 41088 was missing.
+  const kept = Coupons.fromPage(path, page([30335, 41088, 81402],
+    [{ id: 30335, name: "极上 猪绞肉 冷冻 1 磅" }, { id: 81402, name: "乌冬面" }]), now);
+  assert.deepEqual(kept.products.map(item => item.id), [30335, 81402]);
+  assert.equal(Coupons.fromPage(path, page([41088], [{ id: 30335, name: "极上 猪绞肉 冷冻 1 磅" }]), now), null);
+  assert.equal(Coupons.normalize({ ...udon, products: [{ id: 1, name: "" }] }), null);
+});
